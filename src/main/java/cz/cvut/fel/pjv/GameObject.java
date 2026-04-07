@@ -79,7 +79,7 @@ public class GameObject {
 
     /**
      * Renders the object on the canvas if it is visible and has a texture.
-     * * @param gc The GraphicsContext serving as the drawing canvas in JavaFX.
+     * @param gc The GraphicsContext serving as the drawing canvas in JavaFX.
      */
     public void render(GraphicsContext gc) {
         if (this.visible && this.image != null) {
@@ -92,7 +92,7 @@ public class GameObject {
      * Updates the internal state of the object.
      * This method is often empty in the base GameObject, as specific logic
      * (e.g., player movement or oxygen countdown) is handled by specific subclasses (Player, Enemy).
-     * * @param deltaTime The time elapsed since the last frame (for smooth, FPS-independent movement).
+     * @param deltaTime The time elapsed since the last frame (for smooth, FPS-independent movement).
      */
     public void update(double deltaTime) {
         // Empty method
@@ -101,7 +101,7 @@ public class GameObject {
 
     /**
      * Checks whether this object intersects with another game object (AABB collision detection).
-     * * @param other Another game object to test for a collision.
+     * @param other Another game object to test for a collision.
      * @return true if the objects collide, false otherwise.
      */
     public boolean intersects(GameObject other) {
