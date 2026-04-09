@@ -100,7 +100,7 @@ public class LevelManager {
                                 loadedObjects.add(new Enemy(xPos, yPos, TILE_SIZE, TILE_SIZE, true, 3, null));
                                 break;
                             case "M":
-                                loadedObjects.add(new Item(xPos, yPos, TILE_SIZE, TILE_SIZE, true, 4, null)); // Microchip
+                                loadedObjects.add(new Item(xPos, yPos, TILE_SIZE, TILE_SIZE, true, 4, null, null)); // Microchip
                                 break;
                             case ".":
                                 // Empty space, do nothing

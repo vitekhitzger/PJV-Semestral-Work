@@ -11,6 +11,8 @@ public class GameObject {
     private int id;
     private Image image;
 
+    public GameObject() {}
+
     public GameObject(double coordinateX, double coordinateY, double width, double height, boolean visible, int id, Image image) {
         this.coordinateX = coordinateX;
         this.coordinateY = coordinateY;
