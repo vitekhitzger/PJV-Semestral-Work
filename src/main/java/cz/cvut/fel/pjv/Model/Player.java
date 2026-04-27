@@ -1,7 +1,5 @@
-package cz.cvut.fel.pjv;
+package cz.cvut.fel.pjv.Model;
 import javafx.scene.image.Image;
-
-import java.util.ArrayList;
 
 public class Player extends Entity {
 

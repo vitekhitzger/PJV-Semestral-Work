@@ -1,4 +1,4 @@
-package cz.cvut.fel.pjv;
+package cz.cvut.fel.pjv.Model;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 

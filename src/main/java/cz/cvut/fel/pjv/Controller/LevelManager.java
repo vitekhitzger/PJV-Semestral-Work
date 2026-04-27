@@ -1,4 +1,6 @@
-package cz.cvut.fel.pjv;
+package cz.cvut.fel.pjv.Controller;
+
+import cz.cvut.fel.pjv.Model.*;
 
 import java.io.File;
 import java.io.FileNotFoundException;

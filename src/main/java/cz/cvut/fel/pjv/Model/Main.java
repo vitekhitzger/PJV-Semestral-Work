@@ -1,5 +1,7 @@
-package cz.cvut.fel.pjv;
+package cz.cvut.fel.pjv.Model;
 
+import cz.cvut.fel.pjv.Controller.GameManager;
+import cz.cvut.fel.pjv.Controller.LevelManager;
 import javafx.application.Application;
 import javafx.scene.Group;
 import javafx.scene.Scene;
