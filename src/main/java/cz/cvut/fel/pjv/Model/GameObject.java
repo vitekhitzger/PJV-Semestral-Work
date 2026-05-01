@@ -13,14 +13,13 @@ public class GameObject {
 
     public GameObject() {}
 
-    public GameObject(double coordinateX, double coordinateY, double width, double height, boolean visible, int id, Image image) {
+    public GameObject(double coordinateX, double coordinateY, double width, double height) {
         this.coordinateX = coordinateX;
         this.coordinateY = coordinateY;
         this.width = width;
         this.height = height;
         this.visible = visible;
         this.id = id;
-        this.image = image;
     }
 
     public double getCoordinateX() {
@@ -77,17 +76,6 @@ public class GameObject {
 
     public void setImage(Image image) {
         this.image = image;
-    }
-
-    /**
-     * Renders the object on the canvas if it is visible and has a texture.
-     * @param gc The GraphicsContext serving as the drawing canvas in JavaFX.
-     */
-    public void render(GraphicsContext gc) {
-        if (this.visible && this.image != null) {
-            // gc.drawImage(image, position X, position Y, width, height)
-            gc.drawImage(this.image, this.coordinateX, this.coordinateY, this.width, this.height);
-        }
     }
 
     /**

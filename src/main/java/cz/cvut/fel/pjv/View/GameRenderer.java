@@ -1,38 +1,84 @@
 package cz.cvut.fel.pjv.View;
 
-import cz.cvut.fel.pjv.Model.GameObject;
+import cz.cvut.fel.pjv.Model.*;
 import cz.cvut.fel.pjv.Model.Items.Iron;
-import cz.cvut.fel.pjv.Model.Mountain;
-import cz.cvut.fel.pjv.Model.Player;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
-
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public class GameRenderer {
     private GraphicsContext gc;
-    private Map<Class<? extends GameObject>, Image> textures = new HashMap<>();
+
+    // Proměnné pro naše obrázky
+    private Image playerImg;
+    private Image escapeModuleImg;
+    private Image enemyImg;
+    private Image ironImg;
+    private Image mountainImg;
+    private Image backgroundImg;
+    private HUDManager hudManager;
 
     public GameRenderer(GraphicsContext gc) {
         this.gc = gc;
-        loadTextures();
+
+        playerImg = new Image(getClass().getResourceAsStream("/textures/astronaut.png"));
+        escapeModuleImg = new Image(getClass().getResourceAsStream("/textures/escapeModule.png"));
+        mountainImg = new Image(getClass().getResourceAsStream("/textures/mountain.png"));
+        backgroundImg = new Image(getClass().getResourceAsStream("/textures/background.png"));
+        // enemyImg = new Image(getClass().getResourceAsStream("/alien.png"));
+        // ironImg = new Image(getClass().getResourceAsStream("/iron.png"));
+
+        hudManager = new HUDManager();
     }
 
-    private void loadTextures() {
-        textures.put(Player.class, new Image("/textures/player.png"));
-        textures.put(Iron.class, new Image("/textures/iron.png"));
-        textures.put(Mountain.class, new Image("/textures/mountain.png"));
-    }
-
+    /**
+     * Tato metoda se volá 60x za vteřinu z GameManageru.
+     */
     public void render(List<GameObject> objects) {
-        gc.clearRect(0, 0, 800, 600); // Vymazání plátna
+
+        // 1. Nejprve si zjistíme aktuální rozměry okna a vypočítáme lupu
+//        double currentWidth = gc.getCanvas().getWidth();
+//        double currentHeight = gc.getCanvas().getHeight();
+//
+//        double scaleX = currentWidth / 800.0;
+//        double scaleY = currentHeight / 600.0;
+//
+//        double uniformScale = Math.min(scaleX, scaleY);
+//
+//        gc.save();
+//        gc.scale(uniformScale, uniformScale);
+
+        gc.drawImage(backgroundImg, 0, 0, 800, 600);
+
+        Player foundPlayer = null;
+
         for (GameObject obj : objects) {
-            Image img = textures.get(obj.getClass());
-            if (img != null) {
-                gc.drawImage(img, obj.getCoordinateX(), obj.getCoordinateY(), obj.getWidth(), obj.getHeight());
+
+            double x = obj.getCoordinateX();
+            double y = obj.getCoordinateY();
+
+            if (obj instanceof Player) {
+                gc.drawImage(playerImg, x, y, 50, 50);
+                foundPlayer = (Player) obj;
+            }
+            else if (obj instanceof Enemy) {
+                gc.drawImage(enemyImg, x, y, 50, 50);
+            }
+            else if (obj instanceof Iron) {
+                gc.drawImage(ironImg, x, y, 50, 50);
+            }
+            else if (obj instanceof Mountain) {
+                gc.drawImage(mountainImg, x, y, 50, 50);
+            }
+            else if (obj instanceof EscapeModule) {
+                gc.drawImage(escapeModuleImg, x, y, 100, 100);
             }
         }
+
+        if (foundPlayer != null) {
+            hudManager.render(gc, foundPlayer);
+        }
+
+        // gc.restore();
     }
 }
