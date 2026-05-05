@@ -2,6 +2,8 @@ package cz.cvut.fel.pjv.Model;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 
+import java.util.List;
+
 public class GameObject {
     private double coordinateX;
     private double coordinateY;
@@ -84,9 +86,8 @@ public class GameObject {
      * (e.g., player movement or oxygen countdown) is handled by specific subclasses (Player, Enemy).
      * @param deltaTime The time elapsed since the last frame (for smooth, FPS-independent movement).
      */
-    public void update(double deltaTime) {
+    public void update(double deltaTime, List<GameObject> objects) {
         // Empty method
-        // Other objects will Override this method and will provide its own logic
     }
 
     /**
@@ -95,15 +96,24 @@ public class GameObject {
      * @return true if the objects collide, false otherwise.
      */
     public boolean intersects(GameObject other) {
-        // Check to ensure we are not comparing the object with itself or with a null object
         if (other == null || other == this) {
             return false;
         }
 
-        // Condition for the intersection of two rectangles
-        return (this.coordinateX < other.getCoordinateX() + other.getWidth() &&
-                this.coordinateX + this.width > other.getCoordinateX() &&
-                this.coordinateY < other.getCoordinateY() + other.getHeight() &&
-                this.coordinateY + this.height > other.getCoordinateY());
+        double thisCenterX = this.coordinateX + (this.width / 2);
+        double thisCenterY = this.coordinateY + (this.height / 2);
+
+        double otherCenterX = other.getCoordinateX() + (other.getWidth() / 2);
+        double otherCenterY = other.getCoordinateY() + (other.getHeight() / 2);
+
+        double distanceX = Math.abs(thisCenterX - otherCenterX);
+        double distanceY = Math.abs(thisCenterY - otherCenterY);
+
+        double hitboxScale = 0.8;
+
+        double allowedDistanceX = (this.width * hitboxScale / 2) + (other.getWidth() * hitboxScale / 2);
+        double allowedDistanceY = (this.height * hitboxScale / 2) + (other.getHeight() * hitboxScale / 2);
+
+        return distanceX < allowedDistanceX && distanceY < allowedDistanceY;
     }
 }

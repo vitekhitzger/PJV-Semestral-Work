@@ -5,6 +5,6 @@ import javafx.scene.image.Image;
 public class Mountain extends StaticObject {
 
     public Mountain(double coordinateX, double coordinateY) {
-        super(coordinateX, coordinateY,100, 100);
+        super(coordinateX, coordinateY,70, 70);
     }
 }

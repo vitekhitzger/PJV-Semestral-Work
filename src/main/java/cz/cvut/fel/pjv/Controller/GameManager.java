@@ -33,7 +33,7 @@ public class GameManager {
 
                 // Overwriting coordinates
                 for (GameObject obj : gameObjects) {
-                    obj.update(deltaTime);
+                    obj.update(deltaTime, gameObjects);
                 }
 
                 // Rendering images
@@ -50,12 +50,6 @@ public class GameManager {
         } else {
             logger.setLevel(Level.OFF);
         }
-    }
-
-    // Get current state
-    public static boolean isLoggingEnabled() {
-        Level level = logger.getLevel();
-        return level != null && level != Level.OFF;
     }
 
     public List<GameObject> getGameObjects() {

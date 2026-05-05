@@ -3,13 +3,16 @@ package cz.cvut.fel.pjv.Controller;
 import cz.cvut.fel.pjv.Model.EscapeModule;
 import cz.cvut.fel.pjv.Model.GameObject;
 import cz.cvut.fel.pjv.Model.Player;
+import javafx.concurrent.Service;
+import javafx.concurrent.Task;
+
 import java.util.List;
 
-public class LifeSupportManager implements Runnable {
+// Místo Runnable teď dědíme ze Service<Void>
+public class LifeSupportManager extends Service<Void> {
 
     private Player player;
     private EscapeModule escapeModule;
-    private boolean isRunning = true;
 
     public LifeSupportManager(List<GameObject> objects) {
         for (GameObject obj : objects) {
@@ -21,37 +24,34 @@ public class LifeSupportManager implements Runnable {
         }
     }
 
+    // Metoda createTask je jádrem každého Service. Tady se tvoří vlákno.
     @Override
-    public void run() {
-        // Vlákno běží, dokud aplikaci neukončíme
-        while (isRunning) {
-            try {
-                Thread.sleep(200);
+    protected Task<Void> createTask() {
+        return new Task<Void>() {
+            @Override
+            protected Void call() throws Exception {
+                // isCancelled() nahrazuje tvoji proměnnou isRunning
+                while (!isCancelled()) {
+                    // Vlákno se uspí
+                    Thread.sleep(100);
 
-                if (player != null && escapeModule != null) {
+                    if (player != null && escapeModule != null) {
+                        double currentO2 = player.getCurrentOxygen();
 
-                    double currentO2 = player.getCurrentOxygen();
-
-                    if (player.intersects(escapeModule)) {
-                        double newO2 = Math.min(currentO2 + 5, player.getMaxOxygen());
-                        player.setCurrentOxygen(newO2);
-                    } else {
-                        if (currentO2 > 0) {
-                            player.setCurrentOxygen(currentO2 - 1);
+                        if (player.intersects(escapeModule)) {
+                            double newO2 = Math.min(currentO2 + 5, player.getMaxOxygen());
+                            player.setCurrentOxygen(newO2);
                         } else {
-                            // Game over
+                            if (currentO2 > 0) {
+                                player.setCurrentOxygen(currentO2 - 1);
+                            } else {
+                                // Tady později vyvoláš Game Over
+                            }
                         }
                     }
                 }
-
-            } catch (InterruptedException e) {
-                isRunning = false;
+                return null;
             }
-        }
-    }
-
-    // Metoda pro bezpečné ukončení vlákna při zavření okna hry
-    public void stop() {
-        this.isRunning = false;
+        };
     }
 }

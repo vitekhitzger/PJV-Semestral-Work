@@ -21,13 +21,16 @@ public class GameRenderer {
     public GameRenderer(GraphicsContext gc) {
         this.gc = gc;
 
+    try {
         playerImg = new Image(getClass().getResourceAsStream("/textures/astronaut.png"));
         escapeModuleImg = new Image(getClass().getResourceAsStream("/textures/escapeModule.png"));
         mountainImg = new Image(getClass().getResourceAsStream("/textures/mountain.png"));
         backgroundImg = new Image(getClass().getResourceAsStream("/textures/background.png"));
-        // enemyImg = new Image(getClass().getResourceAsStream("/alien.png"));
+        enemyImg = new Image(getClass().getResourceAsStream("/textures/enemy.png"));
         // ironImg = new Image(getClass().getResourceAsStream("/iron.png"));
-
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
         hudManager = new HUDManager();
     }
 
@@ -58,17 +61,17 @@ public class GameRenderer {
             double y = obj.getCoordinateY();
 
             if (obj instanceof Player) {
-                gc.drawImage(playerImg, x, y, 50, 50);
+                gc.drawImage(playerImg, x, y, 35, 50);
                 foundPlayer = (Player) obj;
             }
             else if (obj instanceof Enemy) {
-                gc.drawImage(enemyImg, x, y, 50, 50);
+                gc.drawImage(enemyImg, x, y, 45, 60);
             }
             else if (obj instanceof Iron) {
                 gc.drawImage(ironImg, x, y, 50, 50);
             }
             else if (obj instanceof Mountain) {
-                gc.drawImage(mountainImg, x, y, 50, 50);
+                gc.drawImage(mountainImg, x, y, 70, 70);
             }
             else if (obj instanceof EscapeModule) {
                 gc.drawImage(escapeModuleImg, x, y, 100, 100);

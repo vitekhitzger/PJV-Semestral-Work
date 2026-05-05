@@ -38,6 +38,8 @@ public class LevelManager {
                     continue;
                 }
 
+                // System.out.println(loadedOxygen);
+
                 String[] symbols = line.split(" ");
                 for (int col = 0; col < symbols.length; col++) {
                     int x = col * tileSize;
@@ -46,27 +48,22 @@ public class LevelManager {
 
                     if (symbol.equals("#")) {
                         loadedObjects.add(new Mountain(x, y));
-                        logger.log(Level.FINE, "Mountain symbol found at position (" + x + ", " + y + ")");
+                        // logger.log(Level.FINE, "Mountain symbol found at position (" + x + ", " + y + ")");
                     } else if (symbol.equals("P")) {
                         Player p = new Player(x, y);
-                        p.setCurrentOxygen(loadedOxygen);
                         p.setMaxOxygen(loadedOxygen);
-
-                        // TIP: Pokud se v těžších levelech snižuje i MAXIMÁLNÍ kapacita lahve,
-                        // nezapomeň si v Playerovi vytvořit metodu setMaxOxygen a zavolat ji tu taky:
-                        // p.setMaxOxygen(loadedOxygen);
-
+                        p.setCurrentOxygen(loadedOxygen);
                         loadedObjects.add(p);
-                        logger.log(Level.FINE, "Player spawned at position (" + x + ", " + y + ") with " + loadedOxygen + " O2");
+                        // logger.log(Level.FINE, "Player spawned at position (" + x + ", " + y + ") with " + loadedOxygen + " O2");
                     } else if (symbol.equals("E")) {
-                        //loadedObjects.add(new Enemy(x, y));
-                        logger.log(Level.FINE, "Enemy symbol found at position (" + x + ", " + y + ")");
+                        loadedObjects.add(new Enemy(x, y));
+                        // logger.log(Level.FINE, "Enemy symbol found at position (" + x + ", " + y + ")");
                     } else if (symbol.equals("I")) {
                         loadedObjects.add(new Iron(x, y));
-                        logger.log(Level.FINE, "Iron item added at position (" + x + ", " + y + ")");
+                        // logger.log(Level.FINE, "Iron item added at position (" + x + ", " + y + ")");
                     } else if (symbol.equals("R")) {
                         loadedObjects.add(new EscapeModule(x, y));
-                        logger.log(Level.FINE, "EscapeModule added at position (" + x + ", " + y + ")");
+                        // logger.log(Level.FINE, "EscapeModule added at position (" + x + ", " + y + ")");
                     }
                 }
                 row++;

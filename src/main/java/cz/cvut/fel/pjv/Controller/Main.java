@@ -49,12 +49,11 @@ public class Main extends Application {
         gameManager.setLoggingEnabled(true);
 
         LifeSupportManager lifeManager = new LifeSupportManager(loadedObjects);
-        Thread supportThread = new Thread(lifeManager);
+        lifeManager.start();
 
-        supportThread.setDaemon(true);
-        supportThread.start();
+        // supportThread.setDaemon(true);
+        // supportThread.start();
 
-        // Naplnění GameManageru načtenými objekty
         for(GameObject obj : loadedObjects) {
             gameManager.addGameObject(obj);
         }

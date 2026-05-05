@@ -5,6 +5,6 @@ import javafx.scene.image.Image;
 public class EscapeModule extends StaticObject {
 
     public EscapeModule(double coordinateX, double coordinateY) {
-        super(coordinateX, coordinateY,100, 100);
+        super(coordinateX, coordinateY,150, 150);
     }
 }
