@@ -2,6 +2,8 @@ package cz.cvut.fel.pjv.Controller;
 
 import cz.cvut.fel.pjv.Model.*;
 import cz.cvut.fel.pjv.Model.Items.*;
+import cz.cvut.fel.pjv.Model.ores.CopperOre;
+import cz.cvut.fel.pjv.Model.ores.IronOre;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -54,25 +56,44 @@ public class LevelManager {
                     int y = row * tileSize;
                     String symbol = symbols[col];
 
-                    if (symbol.equals("#")) {
-                        loadedObjects.add(new Mountain(x, y));
-                        logger.log(Level.FINEST, "Mountain symbol found at position ({0}, {1})", new Object[]{x, y});
-                    } else if (symbol.equals("P")) {
-                        Player p = new Player(x, y);
-                        p.setMaxOxygen(loadedOxygen);
-                        p.setCurrentOxygen(loadedOxygen);
-                        loadedObjects.add(p);
-                        logger.log(Level.FINE, "Player spawned at position ({0}, {1}) with {2} O2", new Object[]{x, y, loadedOxygen});
-                    } else if (symbol.equals("E")) {
-                        loadedObjects.add(new Enemy(x, y));
-                        logger.log(Level.FINEST, "Enemy symbol found at position ({0}, {1})", new Object[]{x, y});
-                    } else if (symbol.equals("I")) {
-                        loadedObjects.add(new Iron(x, y));
-                        logger.log(Level.FINEST, "Iron item added at position ({0}, {1})", new Object[]{x, y});
-                    } else if (symbol.equals("R")) {
-                        loadedObjects.add(new EscapeModule(x, y));
-                        logger.log(Level.FINEST, "EscapeModule added at position ({0}, {1})", new Object[]{x, y});
+                    switch (symbol) {
+                        case "#":
+                            loadedObjects.add(new Mountain(x, y));
+                            logger.log(Level.FINEST, "Mountain symbol found at position ({0}, {1})", new Object[]{x, y});
+                            break;
+
+                        case "P":
+                            Player p = new Player(x, y);
+                            p.setMaxOxygen(loadedOxygen);
+                            p.setCurrentOxygen(loadedOxygen);
+                            loadedObjects.add(p);
+                            logger.log(Level.FINE, "Player spawned at position ({0}, {1}) with {2} O2", new Object[]{x, y, loadedOxygen});
+                            break;
+
+                        case "E":
+                            loadedObjects.add(new Enemy(x, y));
+                            logger.log(Level.FINEST, "Enemy symbol found at position ({0}, {1})", new Object[]{x, y});
+                            break;
+
+                        case "I":
+                            loadedObjects.add(new IronOre(x, y));
+                            logger.log(Level.FINEST, "Iron ore added at position ({0}, {1})", new Object[]{x, y});
+                            break;
+
+                        case "C":
+                            loadedObjects.add(new CopperOre(x, y));
+                            logger.log(Level.FINEST, "Copper ore added at position ({0}, {1})", new Object[]{x, y});
+                            break;
+
+                        case "R":
+                            loadedObjects.add(new EscapeModule(x, y));
+                            logger.log(Level.FINEST, "EscapeModule added at position ({0}, {1})", new Object[]{x, y});
+                            break;
+
+                        default:
+                            break;
                     }
+
                 }
                 row++;
             }

@@ -25,7 +25,12 @@ public class GameRenderer {
     private Image ironImg;
     private Image mountainImg;
     private Image backgroundImg;
+    private Image copperOreImg;
+    private Image ironOreImg;
     private HUDManager hudManager;
+
+    private static final double BASE_WIDTH = 1920.0;
+    private static final double BASE_HEIGHT = 1080.0;
 
     /**
      * Constructs the GameRenderer and pre-loads all necessary graphical assets.
@@ -42,6 +47,8 @@ public class GameRenderer {
             mountainImg = new Image(getClass().getResourceAsStream("/textures/mountain.png"));
             backgroundImg = new Image(getClass().getResourceAsStream("/textures/background.png"));
             enemyImg = new Image(getClass().getResourceAsStream("/textures/enemy.png"));
+            copperOreImg = new Image(getClass().getResourceAsStream("/textures/copperOre.png"));
+            ironOreImg = new Image(getClass().getResourceAsStream("/textures/ironOre.png"));
             // ironImg = new Image(getClass().getResourceAsStream("/iron.png"));
             LOGGER.fine("Textures loaded successfully.");
         } catch (Exception e) {
@@ -62,7 +69,22 @@ public class GameRenderer {
         double canvasWidth = gc.getCanvas().getWidth();
         double canvasHeight = gc.getCanvas().getHeight();
 
-        gc.drawImage(backgroundImg, 0, 0, canvasWidth, canvasHeight);
+        double scaleX = canvasWidth / BASE_WIDTH;
+        double scaleY = canvasHeight / BASE_HEIGHT;
+
+        double scale = Math.min(scaleX, scaleY);
+
+        double offsetX = (canvasWidth - (BASE_WIDTH * scale)) / 2.0;
+        double offsetY = (canvasHeight - (BASE_HEIGHT * scale)) / 2.0;
+
+        gc.clearRect(0, 0, canvasWidth, canvasHeight);
+
+        gc.save();
+
+        gc.translate(offsetX, offsetY);
+        gc.scale(scale, scale);
+
+        gc.drawImage(backgroundImg, 0, 0, BASE_WIDTH, BASE_HEIGHT);
 
         Player foundPlayer = null;
 
@@ -91,6 +113,14 @@ public class GameRenderer {
                 case "EscapeModule":
                     gc.drawImage(escapeModuleImg, x, y, 100, 100);
                     break;
+
+                case "IronOre":
+                    gc.drawImage(ironOreImg, x, y, 100, 100);
+                    break;
+
+                case "Copper":
+                    gc.drawImage(copperOreImg, x, y, 100, 100);
+                    break;
             }
 
 //            if (obj instanceof Player) {
@@ -114,5 +144,7 @@ public class GameRenderer {
         if (foundPlayer != null) {
             hudManager.render(gc, foundPlayer);
         }
+
+        gc.restore();
     }
 }

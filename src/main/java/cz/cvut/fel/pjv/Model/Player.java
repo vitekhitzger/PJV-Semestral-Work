@@ -63,8 +63,8 @@ public class Player extends GameObject {
         }
 
         // Map border restriction
-        newX = Math.max(0, Math.min(newX, screenW - 35));
-        newY = Math.max(0, Math.min(newY, screenH - 50));
+        newX = Math.max(0, Math.min(newX, 1920 - 35));
+        newY = Math.max(0, Math.min(newY, 1080 - 50));
 
         // Collision with mountain (X coordinate)
         this.setCoordinateX(newX);
