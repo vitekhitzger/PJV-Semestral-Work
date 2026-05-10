@@ -1,7 +1,6 @@
 package cz.cvut.fel.pjv.Controller;
 
 import cz.cvut.fel.pjv.Model.*;
-// import cz.cvut.fel.pjv.Model.Items.Iron;
 import cz.cvut.fel.pjv.Model.Items.*;
 
 import java.io.File;
@@ -11,17 +10,27 @@ import java.util.Scanner;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+/**
+ * Responsible for loading levels from text files and parsing them into
+ * physical game objects.
+ */
 public class LevelManager {
 
     private static final Logger logger = Logger.getLogger(LevelManager.class.getName());
 
+    /**
+     * Reads a level configuration file and instantiates the corresponding GameObjects.
+     *
+     * @param filePath The path to the level configuration file.
+     * @return An ArrayList containing all GameObjects parsed from the level file.
+     */
     public ArrayList<GameObject> loadLevel(String filePath) {
         ArrayList<GameObject> loadedObjects = new ArrayList<>();
         int tileSize = 50;
         int row = 0;
         int loadedOxygen = 100;
 
-        logger.log(Level.INFO, "Starting to load level from file: " + filePath);
+        logger.log(Level.INFO, "Starting to load level from file: {0}", filePath);
 
         try {
             File file = new File(filePath);
@@ -35,10 +44,9 @@ public class LevelManager {
                 if (line.startsWith("OXYGEN=")) {
                     String[] parts = line.split("=");
                     loadedOxygen = Integer.parseInt(parts[1]);
+                    logger.log(Level.FINE, "Loaded starting oxygen value: {0}", loadedOxygen);
                     continue;
                 }
-
-                // System.out.println(loadedOxygen);
 
                 String[] symbols = line.split(" ");
                 for (int col = 0; col < symbols.length; col++) {
@@ -48,28 +56,28 @@ public class LevelManager {
 
                     if (symbol.equals("#")) {
                         loadedObjects.add(new Mountain(x, y));
-                        // logger.log(Level.FINE, "Mountain symbol found at position (" + x + ", " + y + ")");
+                        logger.log(Level.FINEST, "Mountain symbol found at position ({0}, {1})", new Object[]{x, y});
                     } else if (symbol.equals("P")) {
                         Player p = new Player(x, y);
                         p.setMaxOxygen(loadedOxygen);
                         p.setCurrentOxygen(loadedOxygen);
                         loadedObjects.add(p);
-                        // logger.log(Level.FINE, "Player spawned at position (" + x + ", " + y + ") with " + loadedOxygen + " O2");
+                        logger.log(Level.FINE, "Player spawned at position ({0}, {1}) with {2} O2", new Object[]{x, y, loadedOxygen});
                     } else if (symbol.equals("E")) {
                         loadedObjects.add(new Enemy(x, y));
-                        // logger.log(Level.FINE, "Enemy symbol found at position (" + x + ", " + y + ")");
+                        logger.log(Level.FINEST, "Enemy symbol found at position ({0}, {1})", new Object[]{x, y});
                     } else if (symbol.equals("I")) {
                         loadedObjects.add(new Iron(x, y));
-                        // logger.log(Level.FINE, "Iron item added at position (" + x + ", " + y + ")");
+                        logger.log(Level.FINEST, "Iron item added at position ({0}, {1})", new Object[]{x, y});
                     } else if (symbol.equals("R")) {
                         loadedObjects.add(new EscapeModule(x, y));
-                        // logger.log(Level.FINE, "EscapeModule added at position (" + x + ", " + y + ")");
+                        logger.log(Level.FINEST, "EscapeModule added at position ({0}, {1})", new Object[]{x, y});
                     }
                 }
                 row++;
             }
             scanner.close();
-            logger.log(Level.INFO, "Level loaded successfully. Total objects: " + loadedObjects.size());
+            logger.log(Level.INFO, "Level loaded successfully. Total objects: {0}", loadedObjects.size());
 
         } catch (FileNotFoundException e) {
             logger.log(Level.SEVERE, "File not found: " + filePath, e);

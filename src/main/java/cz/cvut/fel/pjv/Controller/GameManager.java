@@ -6,21 +6,44 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import cz.cvut.fel.pjv.Model.GameObject;
-import cz.cvut.fel.pjv.View.GameRenderer; // Tuhle třídu si vytvoříme pro vykreslování
+import cz.cvut.fel.pjv.Model.Player;
+import cz.cvut.fel.pjv.View.GameRenderer;
 import javafx.animation.AnimationTimer;
 
+/**
+ * Manages the main game loop, updates the game state, and coordinates
+ * rendering and object interactions.
+ */
 public class GameManager {
 
     private List<GameObject> gameObjects;
     private AnimationTimer gameLoop;
-    private GameRenderer renderer; // Přidán renderer místo GraphicsContext
+    private GameRenderer renderer;
     private static final Logger logger = Logger.getLogger(GameManager.class.getName());
 
+    private Runnable onGameOverAction;
+
+    /**
+     * Sets the action to be executed when the game is over.
+     *
+     * @param action The runnable action to execute on game over.
+     */
+    public void setOnGameOverAction(Runnable action) {
+        this.onGameOverAction = action;
+    }
+
+    /**
+     * Constructs the GameManager and initializes the main game loop.
+     *
+     * @param renderer The GameRenderer used to draw the game state onto the screen.
+     */
     public GameManager(GameRenderer renderer) {
         this.gameObjects = new ArrayList<>();
         this.renderer = renderer;
+        logger.fine("Initializing GameManager and AnimationTimer...");
+
         this.gameLoop = new AnimationTimer() {
-        private long lastUpdate = 0;
+            private long lastUpdate = 0;
 
             @Override
             public void handle(long now) {
@@ -30,45 +53,80 @@ public class GameManager {
                 }
 
                 double deltaTime = (now - lastUpdate) / 1_000_000_000.0;
+                boolean isGameOver = false;
 
                 // Overwriting coordinates
                 for (GameObject obj : gameObjects) {
                     obj.update(deltaTime, gameObjects);
+
+                    // Death detection
+                    if (obj instanceof Player) {
+                        Player p = (Player) obj;
+                        if (p.isDead()) {
+                            isGameOver = true;
+                        }
+                    }
                 }
 
-                // Rendering images
                 renderer.render(gameObjects);
+
+                if (isGameOver) {
+                    logger.info("Game Over detected in the game loop.");
+                    pauseGame();
+
+                    if (onGameOverAction != null) {
+                        logger.fine("Executing Game Over callback action.");
+                        onGameOverAction.run();
+                    }
+                }
 
                 lastUpdate = now;
             }
         };
     }
 
-    public void setLoggingEnabled(boolean enabled) {
-        if (enabled) {
-            logger.setLevel(Level.INFO);
-        } else {
-            logger.setLevel(Level.OFF);
-        }
+    /**
+     * Adds a game object to the active objects list.
+     *
+     * @param gameObject The GameObject to be added.
+     */
+    public void addGameObject(GameObject gameObject) {
+        this.gameObjects.add(gameObject);
+        logger.finest("Added GameObject: " + gameObject.getClass().getSimpleName());
     }
 
+    /**
+     * Removes a game object from the active objects list.
+     *
+     * @param gameObject The GameObject to be removed.
+     */
+    public void removeGameObject(GameObject gameObject) {
+        this.gameObjects.remove(gameObject);
+        logger.finest("Removed GameObject: " + gameObject.getClass().getSimpleName());
+    }
+
+    /**
+     * Returns the list of all active game objects.
+     *
+     * @return A list of current GameObjects.
+     */
     public List<GameObject> getGameObjects() {
         return gameObjects;
     }
 
-    public void addGameObject(GameObject gameObject) {
-        this.gameObjects.add(gameObject);
-    }
-
-    public void removeGameObject(GameObject gameObject) {
-        this.gameObjects.remove(gameObject);
-    }
-
+    /**
+     * Starts the main game loop.
+     */
     public void startGame() {
+        logger.info("Game loop started.");
         this.gameLoop.start();
     }
 
+    /**
+     * Pauses the main game loop.
+     */
     public void pauseGame() {
+        logger.info("Game loop paused.");
         this.gameLoop.stop();
     }
 }

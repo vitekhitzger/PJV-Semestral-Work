@@ -1,16 +1,20 @@
 package cz.cvut.fel.pjv.Model;
 
+import javafx.geometry.Rectangle2D;
+import javafx.stage.Screen;
+
 import java.util.List;
 
 public class Enemy extends GameObject {
 
-    private double speed = 100.0; // Nepřítel je o něco pomalejší než hráč (ten má 200)
-    private double visionRadius = 200.0; // Jak daleko dohlédne
+    // Enemy variables
+    private double speed = 100.0;
+    private double visionRadius = 300.0;
 
-    // Proměnné pro náhodný pohyb
+    // Random movement (wander) variables
     private double wanderDirX = 0;
     private double wanderDirY = 0;
-    private double wanderTimer = 2.0; // Aby se hned na začátku rozešel
+    private double wanderTimer = 2.0;
 
     public Enemy(double x, double y) {
         super(x, y, 50, 50);
@@ -18,6 +22,17 @@ public class Enemy extends GameObject {
 
     @Override
     public void update(double deltaTime, List<GameObject> objects) {
+
+        // Enemy coordinate variables
+        Rectangle2D screenBounds = Screen.getPrimary().getBounds();
+        double screenW = screenBounds.getWidth();
+        double screenH = screenBounds.getHeight();
+
+        double originalX = this.getCoordinateX();
+        double originalY = this.getCoordinateY();
+
+        double newX = originalX;
+        double newY = originalY;
 
         // Finding Player instance
         Player player = null;
@@ -27,11 +42,6 @@ public class Enemy extends GameObject {
                 break;
             }
         }
-
-        double originalX = this.getCoordinateX();
-        double originalY = this.getCoordinateY();
-        double newX = originalX;
-        double newY = originalY;
 
         // Vision control
         boolean isChasing = false;
@@ -53,10 +63,8 @@ public class Enemy extends GameObject {
             // Wandering mode
             wanderTimer += deltaTime;
 
-            // Každé 2 vteřiny změníme náhodně směr
             if (wanderTimer >= 1.0) {
                 wanderTimer = 0;
-                // Generuje náhodné číslo od -1.0 do 1.0 pro osy X a Y
                 wanderDirX = (Math.random() * 2) - 1;
                 wanderDirY = (Math.random() * 2) - 1;
             }
@@ -66,24 +74,25 @@ public class Enemy extends GameObject {
         }
 
         // Map border restriction
-        newX = Math.max(0, Math.min(newX, 800 - 50));
-        newY = Math.max(0, Math.min(newY, 600 - 50));
+        newX = Math.max(0, Math.min(newX, screenW - 35));
+        newY = Math.max(0, Math.min(newY, screenH - 50));
 
-        // Mountain collision
+        // Collision with mountain (X coordinate)
         this.setCoordinateX(newX);
         for (GameObject obj : objects) {
             if (obj instanceof Mountain && this.intersects(obj)) {
                 this.setCoordinateX(originalX);
-                wanderTimer = 2.0; // Pokud narazí do zdi při bloumání, hned se otočí
+                wanderTimer = 2.0;
                 break;
             }
         }
 
+        // Collision with mountain (Y coordinate)
         this.setCoordinateY(newY);
         for (GameObject obj : objects) {
             if (obj instanceof Mountain && this.intersects(obj)) {
                 this.setCoordinateY(originalY);
-                wanderTimer = 2.0; // Pokud narazí do zdi při bloumání, hned se otočí
+                wanderTimer = 2.0;
                 break;
             }
         }

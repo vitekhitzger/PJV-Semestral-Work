@@ -2,23 +2,26 @@ package cz.cvut.fel.pjv.Model;
 
 import cz.cvut.fel.pjv.Controller.Main;
 import javafx.scene.input.KeyCode;
+import javafx.stage.Screen;
+import javafx.geometry.Rectangle2D;
 
 import java.util.List;
 
 public class Player extends GameObject {
 
-    private double speed = 200.0;
-
     public Player(double x, double y) {
         super(x, y, 35, 50);
     }
 
+    // Player variables
+    private double speed = 200.0;
     private double maxOxygen;
     private double currentOxygen;
     private int maxHealth = 100;
     private int currentHealth = 100;
     private double damageCooldown = 0.0;
 
+    // Getters and Setters
     public void setMaxOxygen(double maxOxygen) { this.maxOxygen = maxOxygen; }
     public double getMaxOxygen() { return maxOxygen; }
     public double getCurrentOxygen() { return currentOxygen; }
@@ -26,6 +29,7 @@ public class Player extends GameObject {
     public int getMaxHealth() { return maxHealth; }
     public int getCurrentHealth() { return currentHealth; }
     public void setCurrentHealth(int health) { this.currentHealth = health; }
+    public boolean isDead() { return currentHealth <= 0 || currentOxygen <= 0; }
 
     @Override
     public void update(double deltaTime, List<GameObject> objects) {
@@ -34,13 +38,17 @@ public class Player extends GameObject {
             damageCooldown -= deltaTime;
         }
 
+        Rectangle2D screenBounds = Screen.getPrimary().getBounds();
+        double screenW = screenBounds.getWidth();
+        double screenH = screenBounds.getHeight();
+
         double originalX = this.getCoordinateX();
         double originalY = this.getCoordinateY();
 
         double newX = originalX;
         double newY = originalY;
 
-        // 1. ZDE JE ZMĚNA: Upravujeme pouze pomocné proměnné newX a newY!
+        // Player movement
         if (Main.isKeyPressed(KeyCode.W) || Main.isKeyPressed(KeyCode.UP)) {
             newY -= (speed * deltaTime);
         }
@@ -54,32 +62,33 @@ public class Player extends GameObject {
             newX += (speed * deltaTime);
         }
 
-        // 2. Omezení na okraje mapy
-        newX = Math.max(0, Math.min(newX, 800 - 50));
-        newY = Math.max(0, Math.min(newY, 600 - 50));
+        // Map border restriction
+        newX = Math.max(0, Math.min(newX, screenW - 35));
+        newY = Math.max(0, Math.min(newY, screenH - 50));
 
-        // 3. Řešení kolizí pro osu X
-        this.setCoordinateX(newX); // Zkusíme se posunout
+        // Collision with mountain (X coordinate)
+        this.setCoordinateX(newX);
         for (GameObject obj : objects) {
             if (obj instanceof Mountain && this.intersects(obj)) {
-                this.setCoordinateX(originalX); // Náraz! Vracíme se
+                this.setCoordinateX(originalX);
                 break;
             }
         }
 
-        // 4. Řešení kolizí pro osu Y
-        this.setCoordinateY(newY); // Zkusíme se posunout
+        // Collision with mountain (Y coordinate)
+        this.setCoordinateY(newY);
         for (GameObject obj : objects) {
             if (obj instanceof Mountain && this.intersects(obj)) {
-                this.setCoordinateY(originalY); // Náraz! Vracíme se
+                this.setCoordinateY(originalY);
                 break;
             }
         }
 
+        // Intersecting enemy (taking damage)
         for (GameObject obj : objects) {
             if (obj instanceof Enemy && this.intersects(obj)) {
                 if (damageCooldown <= 0) {
-                    currentHealth -= 10;
+                    currentHealth = Math.max(0, currentHealth - 10);
                     damageCooldown = 0.5;
 
                     if (currentHealth <= 0) {
