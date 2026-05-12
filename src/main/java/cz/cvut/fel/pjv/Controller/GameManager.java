@@ -68,6 +68,8 @@ public class GameManager {
                     }
                 }
 
+                gameObjects.removeIf(GameObject::isDestroyed);
+
                 renderer.render(gameObjects);
 
                 if (isGameOver) {

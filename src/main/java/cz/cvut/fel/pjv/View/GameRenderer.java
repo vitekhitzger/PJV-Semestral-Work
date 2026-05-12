@@ -27,6 +27,7 @@ public class GameRenderer {
     private Image backgroundImg;
     private Image copperOreImg;
     private Image ironOreImg;
+    private Image aiCraftingImg;
     private HUDManager hudManager;
 
     private static final double BASE_WIDTH = 1920.0;
@@ -49,6 +50,7 @@ public class GameRenderer {
             enemyImg = new Image(getClass().getResourceAsStream("/textures/enemy.png"));
             copperOreImg = new Image(getClass().getResourceAsStream("/textures/copperOre.png"));
             ironOreImg = new Image(getClass().getResourceAsStream("/textures/ironOre.png"));
+            aiCraftingImg = new Image(getClass().getResourceAsStream("/textures/aiTerminal.png"));
             // ironImg = new Image(getClass().getResourceAsStream("/iron.png"));
             LOGGER.fine("Textures loaded successfully.");
         } catch (Exception e) {
@@ -115,11 +117,15 @@ public class GameRenderer {
                     break;
 
                 case "IronOre":
-                    gc.drawImage(ironOreImg, x, y, 100, 100);
+                    gc.drawImage(ironOreImg, x, y, 50, 50);
                     break;
 
-                case "Copper":
-                    gc.drawImage(copperOreImg, x, y, 100, 100);
+                case "CopperOre":
+                    gc.drawImage(copperOreImg, x, y, 50, 50);
+                    break;
+
+                case "AiTerminal":
+                    gc.drawImage(aiCraftingImg, x, y, 70, 70);
                     break;
             }
 

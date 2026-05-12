@@ -4,7 +4,7 @@ import javafx.scene.image.Image;
 
 public class AiTerminal extends StaticObject {
 
-    public AiTerminal(double coordinateX, double coordinateY, double width, double height) {
-        super(coordinateX, coordinateY, width, height);
+    public AiTerminal(double coordinateX, double coordinateY) {
+        super(coordinateX, coordinateY, 70, 70);
     }
 }

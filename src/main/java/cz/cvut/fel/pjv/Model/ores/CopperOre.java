@@ -4,6 +4,6 @@ import cz.cvut.fel.pjv.Model.GameObject;
 
 public class CopperOre extends GameObject {
     public CopperOre(double x, double y) {
-        super(x, y, 100, 100);
+        super(x, y, 50, 50);
     }
 }

@@ -57,17 +57,17 @@ public class LevelManager {
                     String symbol = symbols[col];
 
                     switch (symbol) {
-                        case "#":
-                            loadedObjects.add(new Mountain(x, y));
-                            logger.log(Level.FINEST, "Mountain symbol found at position ({0}, {1})", new Object[]{x, y});
-                            break;
-
                         case "P":
                             Player p = new Player(x, y);
                             p.setMaxOxygen(loadedOxygen);
                             p.setCurrentOxygen(loadedOxygen);
                             loadedObjects.add(p);
                             logger.log(Level.FINE, "Player spawned at position ({0}, {1}) with {2} O2", new Object[]{x, y, loadedOxygen});
+                            break;
+
+                        case "#":
+                            loadedObjects.add(new Mountain(x, y));
+                            logger.log(Level.FINEST, "Mountain symbol found at position ({0}, {1})", new Object[]{x, y});
                             break;
 
                         case "E":
@@ -89,6 +89,10 @@ public class LevelManager {
                             loadedObjects.add(new EscapeModule(x, y));
                             logger.log(Level.FINEST, "EscapeModule added at position ({0}, {1})", new Object[]{x, y});
                             break;
+
+                        case "A":
+                            loadedObjects.add(new AiTerminal(x, y));
+                            logger.log(Level.FINEST, "AiTerminal added at position ({0}, {1})", new Object[]{x, y});
 
                         default:
                             break;

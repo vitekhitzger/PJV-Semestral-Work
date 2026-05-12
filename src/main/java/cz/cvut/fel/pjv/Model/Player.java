@@ -1,6 +1,8 @@
 package cz.cvut.fel.pjv.Model;
 
 import cz.cvut.fel.pjv.Controller.Main;
+import cz.cvut.fel.pjv.Model.ores.CopperOre;
+import cz.cvut.fel.pjv.Model.ores.IronOre;
 import javafx.scene.input.KeyCode;
 import javafx.stage.Screen;
 import javafx.geometry.Rectangle2D;
@@ -20,15 +22,43 @@ public class Player extends GameObject {
     private int maxHealth = 100;
     private int currentHealth = 100;
     private double damageCooldown = 0.0;
+    private double miningProgress = 0.0;
+    private GameObject nearbyOre = null;
+
+    // Player inventory
+    private int ironCount = 0;
+    private int copperCount = 0;
+    private int circuitCount = 0;
+    private int batteryCount = 0;
+    private int enginePartCount = 0;
+    private int navChipCount = 0;
+    private int fuelCellCount = 0;
 
     // Getters and Setters
-    public void setMaxOxygen(double maxOxygen) { this.maxOxygen = maxOxygen; }
+
     public double getMaxOxygen() { return maxOxygen; }
     public double getCurrentOxygen() { return currentOxygen; }
-    public void setCurrentOxygen(double oxygen) { this.currentOxygen = oxygen; }
     public int getMaxHealth() { return maxHealth; }
     public int getCurrentHealth() { return currentHealth; }
+    public int getIronCount() { return ironCount; }
+    public int getCopperCount() { return copperCount; }
+    public double getMiningProgress() { return miningProgress; }
+    public GameObject getNearbyOre() { return nearbyOre; }
+    public int getCircuitCount() { return circuitCount; }
+    public int getBatteryCount() { return batteryCount; }
+    public int getEnginePartCount() { return enginePartCount; }
+    public int getNavChipCount() { return navChipCount; }
+    public int getFuelCellCount() { return fuelCellCount; }
+    public void setMaxOxygen(double maxOxygen) { this.maxOxygen = maxOxygen; }
+    public void setCurrentOxygen(double oxygen) { this.currentOxygen = oxygen; }
+    public void setIronCount(int count) { this.ironCount = count; }
     public void setCurrentHealth(int health) { this.currentHealth = health; }
+    public void setCopperCount(int count) { this.copperCount = count; }
+    public void setCircuitCount(int count) { this.circuitCount = count; }
+    public void setBatteryCount(int count) { this.batteryCount = count; }
+    public void setFuelCellCount(int count) { this.fuelCellCount = count; }
+    public void setEnginePartCount(int count) { this.enginePartCount = count; }
+    public void setNavChipCount(int count) { this.navChipCount = count; }
     public boolean isDead() { return currentHealth <= 0 || currentOxygen <= 0; }
 
     @Override
@@ -97,5 +127,37 @@ public class Player extends GameObject {
                 }
             }
         }
+
+        // Mining mechanics
+        GameObject currentOre = null;
+
+        for (GameObject obj : objects) {
+            if (!obj.isDestroyed() && (obj instanceof IronOre || obj instanceof CopperOre) && this.intersects(obj)) {
+                currentOre = obj;
+                break;
+            }
+        }
+
+        // Mining logic
+        if (currentOre != null) {
+            if (Main.isKeyPressed(KeyCode.E)) {
+                miningProgress += deltaTime;
+
+                if (miningProgress >= 1.0) {
+                    if (currentOre instanceof IronOre) ironCount++;
+                    if (currentOre instanceof CopperOre) copperCount++;
+
+                    currentOre.setDestroyed(true);
+                    miningProgress = 0.0;
+                    currentOre = null;
+                }
+            } else {
+                miningProgress = 0.0;
+            }
+        } else {
+            miningProgress = 0.0;
+        }
+
+        this.nearbyOre = currentOre;
     }
 }
