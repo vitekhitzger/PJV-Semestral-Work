@@ -24,6 +24,7 @@ public class Player extends GameObject {
     private double damageCooldown = 0.0;
     private double miningProgress = 0.0;
     private GameObject nearbyOre = null;
+    private GameObject nearbyTerminal = null;
 
     // Player inventory
     private int ironCount = 0;
@@ -35,7 +36,6 @@ public class Player extends GameObject {
     private int fuelCellCount = 0;
 
     // Getters and Setters
-
     public double getMaxOxygen() { return maxOxygen; }
     public double getCurrentOxygen() { return currentOxygen; }
     public int getMaxHealth() { return maxHealth; }
@@ -44,6 +44,7 @@ public class Player extends GameObject {
     public int getCopperCount() { return copperCount; }
     public double getMiningProgress() { return miningProgress; }
     public GameObject getNearbyOre() { return nearbyOre; }
+    public GameObject getNearbyTerminal() { return nearbyTerminal; }
     public int getCircuitCount() { return circuitCount; }
     public int getBatteryCount() { return batteryCount; }
     public int getEnginePartCount() { return enginePartCount; }
@@ -128,7 +129,7 @@ public class Player extends GameObject {
             }
         }
 
-        // Mining mechanics
+        // Finding Ore
         GameObject currentOre = null;
 
         for (GameObject obj : objects) {
@@ -159,5 +160,13 @@ public class Player extends GameObject {
         }
 
         this.nearbyOre = currentOre;
+
+        this.nearbyTerminal = null;
+        for (GameObject obj : objects) {
+            if (obj instanceof AITerminal && this.intersects(obj)) {
+                this.nearbyTerminal = obj;
+                break;
+            }
+        }
     }
 }

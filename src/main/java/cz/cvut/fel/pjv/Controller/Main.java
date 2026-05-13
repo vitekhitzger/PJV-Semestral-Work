@@ -1,6 +1,8 @@
 package cz.cvut.fel.pjv.Controller;
 
 import cz.cvut.fel.pjv.Model.GameObject;
+import cz.cvut.fel.pjv.Model.Player;
+import cz.cvut.fel.pjv.View.CraftingUI; // Naše nová třída pro menu
 import cz.cvut.fel.pjv.View.GameRenderer;
 import javafx.application.Application;
 import javafx.geometry.Rectangle2D;
@@ -27,19 +29,10 @@ public class Main extends Application {
     private static final Logger LOGGER = Logger.getLogger(Main.class.getName());
     private static HashSet<KeyCode> activeKeys = new HashSet<>();
 
-    /**
-     * Checks if a specific key is currently being pressed.
-     *
-     * @param keyCode The KeyCode to check.
-     * @return true if the key is pressed, false otherwise.
-     */
     public static boolean isKeyPressed(KeyCode keyCode) {
         return activeKeys.contains(keyCode);
     }
 
-    /**
-     * Initializes the logging configuration from the logging.properties file.
-     */
     private void setupLogging() {
         try (InputStream stream = getClass().getResourceAsStream("/config/logging.properties")) {
             if (stream != null) {
@@ -53,45 +46,57 @@ public class Main extends Application {
         }
     }
 
-    /**
-     * The main entry point for all JavaFX applications.
-     *
-     * @param primaryStage The primary stage for this application, onto which
-     *                     the application scene can be set.
-     */
     @Override
     public void start(Stage primaryStage) {
         setupLogging();
         LOGGER.info("Starting the game application...");
 
-        // 1. Zjistíme rozlišení primárního monitoru
         Rectangle2D screenBounds = Screen.getPrimary().getBounds();
         double windowWidth = screenBounds.getWidth();
         double windowHeight = screenBounds.getHeight();
 
-        // 2. Vytvoříme plátno přesně na míru obrazovce
         Canvas canvas = new Canvas(windowWidth, windowHeight);
         GraphicsContext gc = canvas.getGraphicsContext2D();
 
-        Group root = new Group();
-        root.getChildren().add(canvas);
-        Scene scene = new Scene(root, windowWidth, windowHeight);
-
-//        int windowWidth = 800;
-//        int windowHeight = 600;
-//
-//        Canvas canvas = new Canvas(windowWidth, windowHeight);
-//        GraphicsContext gc = canvas.getGraphicsContext2D();
-//
-//        Group root = new Group();
-//        root.getChildren().add(canvas);
-//        Scene scene = new Scene(root, windowWidth, windowHeight);
-
-        scene.setOnKeyPressed(event -> activeKeys.add(event.getCode()));
-        scene.setOnKeyReleased(event -> activeKeys.remove(event.getCode()));
-
         GameRenderer renderer = new GameRenderer(gc);
         GameManager gameManager = new GameManager(renderer);
+
+        // --- NOVÉ: INICIALIZACE CRAFTING SYSTÉMU A UI ---
+        CraftingManager craftingManager = new CraftingManager();
+        CraftingUI craftingUI = new CraftingUI(craftingManager, gameManager);
+        craftingUI.setVisible(false); // Na začátku je menu skryté
+
+        // Sestavení grafického stromu (UI musí být nad plátnem!)
+        Group root = new Group();
+        root.getChildren().add(canvas);
+        root.getChildren().add(craftingUI);
+        Scene scene = new Scene(root, windowWidth, windowHeight);
+
+        // --- NOVÉ: ODCHYCENÍ KLÁVESY 'C' ---
+        scene.setOnKeyPressed(event -> {
+            activeKeys.add(event.getCode());
+
+            if (event.getCode() == KeyCode.C) {
+                Player player = gameManager.getPlayer(); // Potřebuješ přidat getter do GameManageru!
+
+                // Pokud hráč existuje a stojí u terminálu
+                if (player != null && player.getNearbyTerminal() != null) {
+                    if (craftingUI.isVisible()) {
+                        // Zavřít menu a pokračovat ve hře
+                        craftingUI.setVisible(false);
+                        gameManager.startGame();
+                    } else {
+                        // Zapauzovat hru, aktualizovat inventář v menu a zobrazit ho
+                        gameManager.pauseGame();
+                        craftingUI.updateUI(player);
+                        craftingUI.setVisible(true);
+                    }
+                }
+            }
+        });
+
+        scene.setOnKeyReleased(event -> activeKeys.remove(event.getCode()));
+
         LevelManager levelManager = new LevelManager();
 
         LOGGER.fine("Loading level 1...");
@@ -114,11 +119,6 @@ public class Main extends Application {
         LOGGER.info("Game started successfully.");
     }
 
-    /**
-     * Standard main method to launch the JavaFX application.
-     *
-     * @param args Command line arguments.
-     */
     public static void main(String[] args) {
         launch(args);
     }

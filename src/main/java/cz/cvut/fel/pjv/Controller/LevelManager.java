@@ -1,7 +1,6 @@
 package cz.cvut.fel.pjv.Controller;
 
 import cz.cvut.fel.pjv.Model.*;
-import cz.cvut.fel.pjv.Model.Items.*;
 import cz.cvut.fel.pjv.Model.ores.CopperOre;
 import cz.cvut.fel.pjv.Model.ores.IronOre;
 
@@ -91,7 +90,7 @@ public class LevelManager {
                             break;
 
                         case "A":
-                            loadedObjects.add(new AiTerminal(x, y));
+                            loadedObjects.add(new AITerminal(x, y));
                             logger.log(Level.FINEST, "AiTerminal added at position ({0}, {1})", new Object[]{x, y});
 
                         default:

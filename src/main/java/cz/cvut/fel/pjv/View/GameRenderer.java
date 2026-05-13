@@ -124,27 +124,10 @@ public class GameRenderer {
                     gc.drawImage(copperOreImg, x, y, 50, 50);
                     break;
 
-                case "AiTerminal":
+                case "AITerminal":
                     gc.drawImage(aiCraftingImg, x, y, 70, 70);
                     break;
             }
-
-//            if (obj instanceof Player) {
-//                gc.drawImage(playerImg, x, y, 35, 50);
-//                foundPlayer = (Player) obj;
-//            }
-//            else if (obj instanceof Enemy) {
-//                gc.drawImage(enemyImg, x, y, 50, 70);
-//            }
-//            else if (obj instanceof Iron) {
-//                gc.drawImage(ironImg, x, y, 50, 50);
-//            }
-//            else if (obj instanceof Mountain) {
-//                gc.drawImage(mountainImg, x, y, 70, 70);
-//            }
-//            else if (obj instanceof EscapeModule) {
-//                gc.drawImage(escapeModuleImg, x, y, 100, 100);
-//            }
         }
 
         if (foundPlayer != null) {

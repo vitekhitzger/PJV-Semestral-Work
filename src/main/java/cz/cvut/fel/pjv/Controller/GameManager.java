@@ -88,6 +88,18 @@ public class GameManager {
     }
 
     /**
+     * @return Player instance from GameObject list or null if not found.
+     */
+    public Player getPlayer() {
+        for (GameObject obj : gameObjects) {
+            if (obj instanceof Player) {
+                return (Player) obj;
+            }
+        }
+        return null;
+    }
+
+    /**
      * Adds a game object to the active objects list.
      *
      * @param gameObject The GameObject to be added.
