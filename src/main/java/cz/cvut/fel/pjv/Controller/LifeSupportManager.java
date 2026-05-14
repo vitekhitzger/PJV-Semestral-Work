@@ -16,7 +16,7 @@ import java.util.logging.Logger;
  */
 public class LifeSupportManager extends Service<Void> {
 
-    private static final Logger LOGGER = Logger.getLogger(LifeSupportManager.class.getName());
+    private static final Logger logger = Logger.getLogger(LifeSupportManager.class.getName());
 
     private Player player;
     private EscapeModule escapeModule;
@@ -35,7 +35,7 @@ public class LifeSupportManager extends Service<Void> {
                 this.escapeModule = (EscapeModule) obj;
             }
         }
-        LOGGER.fine("LifeSupportManager initialized. Player found: " + (player != null));
+        logger.log(Level.INFO,"LifeSupportManager initialized. Player found: " + (player != null));
     }
 
     /**
@@ -49,7 +49,7 @@ public class LifeSupportManager extends Service<Void> {
 
             @Override
             protected Void call() throws Exception {
-                LOGGER.info("Life support background thread started.");
+                logger.log(Level.INFO,"Life support background thread started.");
 
                 while (!isCancelled()) {
                     Thread.sleep(100);
@@ -58,7 +58,7 @@ public class LifeSupportManager extends Service<Void> {
                         double currentO2 = player.getCurrentOxygen();
 
                         if (player.isDead()) {
-                            LOGGER.info("Player is dead. Canceling life support thread.");
+                            logger.log(Level.INFO,"Player is dead. Canceling life support thread.");
                             cancel();
                             continue;
                         }
@@ -74,7 +74,7 @@ public class LifeSupportManager extends Service<Void> {
                     }
                 }
 
-                LOGGER.info("Life support background thread terminated.");
+                logger.log(Level.INFO,"Life support background thread terminated.");
                 return null;
             }
         };

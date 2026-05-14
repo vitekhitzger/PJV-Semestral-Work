@@ -1,7 +1,6 @@
 package cz.cvut.fel.pjv.View;
 
 import cz.cvut.fel.pjv.Model.*;
-import cz.cvut.fel.pjv.Model.Items.Iron;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 

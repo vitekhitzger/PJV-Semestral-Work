@@ -1,5 +1,6 @@
 package cz.cvut.fel.pjv.View;
 
+import cz.cvut.fel.pjv.Controller.Main;
 import cz.cvut.fel.pjv.Model.EscapeModule;
 import cz.cvut.fel.pjv.Model.GameObject;
 import cz.cvut.fel.pjv.Model.Player;
@@ -11,7 +12,6 @@ import javafx.scene.text.TextAlignment; // Nezapomeň na tento import!
 
 public class HUDManager {
 
-    // Naše logické rozlišení z GameRendereru
     private static final double SCREEN_WIDTH = 1920.0;
     private static final double SCREEN_HEIGHT = 1080.0;
 
@@ -31,8 +31,6 @@ public class HUDManager {
 
         gc.save();
         gc.setFont(new Font("Arial", 16));
-
-        // Důležité: ujistíme se, že standardní kreslení je zarovnané doleva
         gc.setTextAlign(TextAlignment.LEFT);
 
         // Oxygen Bar
@@ -52,6 +50,11 @@ public class HUDManager {
         gc.fillRect(250, 40, 200, 15);
         gc.setFill(Color.RED);
         gc.fillRect(250, 40, 200 * hpPercentage, 15);
+
+        // Level number
+        gc.setFill(Color.WHITE);
+        gc.setFont(new Font("Arial", 40));
+        gc.fillText("Level " + Main.getCurrentLevel(), SCREEN_WIDTH / 2 - 50, 50);
 
         // Player Inventory
         gc.setFill(Color.WHITE);
@@ -108,7 +111,7 @@ public class HUDManager {
             gc.fillText("GAME OVER", SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2);
         }
 
-        // Winning visualisation + EscapeMoule interaction
+        // EscapeModule interaction
         if (player.getNearbyEscapeModule() != null && !player.isWon()) {
             EscapeModule em = (EscapeModule) player.getNearbyEscapeModule();
             gc.setFill(Color.WHITE);
@@ -116,8 +119,7 @@ public class HUDManager {
 
             String text = "PRESS [F] TO REPAIR (Requires: " + em.getRequiredItemAmount() + "x " + em.getRequiredItemName() + ")";
             gc.fillText(text, SCREEN_WIDTH / 2, 850);
-
-            gc.restore();
         }
+        gc.restore();
     }
 }

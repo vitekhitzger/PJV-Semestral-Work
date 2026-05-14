@@ -9,7 +9,7 @@ public class Enemy extends GameObject {
 
     // Enemy variables
     private double speed = 100.0;
-    private double visionRadius = 300.0;
+    private double visionRadius = 250.0;
 
     // Random movement (wander) variables
     private double wanderDirX = 0;
@@ -22,11 +22,6 @@ public class Enemy extends GameObject {
 
     @Override
     public void update(double deltaTime, List<GameObject> objects) {
-
-        // Enemy coordinate variables
-        Rectangle2D screenBounds = Screen.getPrimary().getBounds();
-        double screenW = screenBounds.getWidth();
-        double screenH = screenBounds.getHeight();
 
         double originalX = this.getCoordinateX();
         double originalY = this.getCoordinateY();
@@ -47,7 +42,7 @@ public class Enemy extends GameObject {
         boolean isChasing = false;
         if (player != null) {
             double distance = getDistanceTo(player);
-            if (distance <= visionRadius) {
+            if (distance <= visionRadius && hasLineOfSight(player, objects)) {
                 isChasing = true;
             }
         }
@@ -74,8 +69,8 @@ public class Enemy extends GameObject {
         }
 
         // Map border restriction
-        newX = Math.max(0, Math.min(newX, screenW - 35));
-        newY = Math.max(0, Math.min(newY, screenH - 50));
+        newX = Math.max(0, Math.min(newX, 1920 - 35));
+        newY = Math.max(0, Math.min(newY, 1080 - 50));
 
         // Collision with mountain (X coordinate)
         this.setCoordinateX(newX);
@@ -111,5 +106,46 @@ public class Enemy extends GameObject {
         double a = thisCenterX - otherCenterX;
         double b = thisCenterY - otherCenterY;
         return Math.sqrt((a * a) + (b * b));
+    }
+
+    /**
+     * Vrhne paprsek od nepřítele k hráči a zkontroluje, zda v cestě nestojí hora.
+     */
+    private boolean hasLineOfSight(Player player, List<GameObject> objects) {
+        double startX = this.getCoordinateX() + (this.getWidth() / 2);
+        double startY = this.getCoordinateY() + (this.getHeight() / 2);
+        double targetX = player.getCoordinateX() + (player.getWidth() / 2);
+        double targetY = player.getCoordinateY() + (player.getHeight() / 2);
+
+        double distance = getDistanceTo(player);
+
+        // Rozdělíme čáru na malé kroky (kontrolujeme každých 10 pixelů)
+        int steps = (int) (distance / 10);
+        if (steps == 0) return true; // Hráč je v podstatě nalepený na nepříteli
+
+        double stepX = (targetX - startX) / steps;
+        double stepY = (targetY - startY) / steps;
+
+        double currentX = startX;
+        double currentY = startY;
+
+        // Kráčíme po paprsku krok za krokem
+        for (int i = 0; i < steps; i++) {
+            currentX += stepX;
+            currentY += stepY;
+
+            // Kontrola, jestli tento konkrétní bod neleží uvnitř nějaké hory
+            for (GameObject obj : objects) {
+                if (obj instanceof Mountain) {
+                    boolean hitX = currentX >= obj.getCoordinateX() && currentX <= obj.getCoordinateX() + obj.getWidth();
+                    boolean hitY = currentY >= obj.getCoordinateY() && currentY <= obj.getCoordinateY() + obj.getHeight();
+
+                    if (hitX && hitY) {
+                        return false; // Paprsek narazil do hory, nepřítel hráče nevidí!
+                    }
+                }
+            }
+        }
+        return true; // Paprsek došel až k hráči bez nárazu
     }
 }

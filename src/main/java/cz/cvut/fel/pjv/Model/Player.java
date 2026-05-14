@@ -92,10 +92,6 @@ public class Player extends GameObject {
             damageCooldown -= deltaTime;
         }
 
-        Rectangle2D screenBounds = Screen.getPrimary().getBounds();
-        double screenW = screenBounds.getWidth();
-        double screenH = screenBounds.getHeight();
-
         double originalX = this.getCoordinateX();
         double originalY = this.getCoordinateY();
 

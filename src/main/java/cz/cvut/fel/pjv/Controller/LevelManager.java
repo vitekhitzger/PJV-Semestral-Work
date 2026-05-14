@@ -79,11 +79,11 @@ public class LevelManager {
                             break;
 
                         case "R":
-                            loadedObjects.add(new EscapeModule(x, y));
-                            logger.log(Level.FINEST, "EscapeModule added at position ({0}, {1})", new Object[]{x, y});
                             EscapeModule module = new EscapeModule(x, y);
                             module.setRequirement(winItem, winAmount);
                             logger.log(Level.FINEST, "Winning requirement added: {0}, {1}", new Object[]{winItem, winAmount});
+                            loadedObjects.add(module);
+                            logger.log(Level.FINEST, "EscapeModule added at position ({0}, {1})", new Object[]{x, y});
                             break;
 
                         case "#":
