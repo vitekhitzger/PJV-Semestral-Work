@@ -31,6 +31,9 @@ public class LevelManager {
         int row = 0;
         int loadedOxygen = 100;
 
+        String winItem = "Engine Part";
+        int winAmount = 1;
+
         logger.log(Level.INFO, "Starting to load level from file: {0}", filePath);
 
         try {
@@ -42,10 +45,21 @@ public class LevelManager {
 
                 if (line.isEmpty()) continue;
 
+                // Parsing amount of oxygen left
                 if (line.startsWith("OXYGEN=")) {
                     String[] parts = line.split("=");
                     loadedOxygen = Integer.parseInt(parts[1]);
                     logger.log(Level.FINE, "Loaded starting oxygen value: {0}", loadedOxygen);
+                    continue;
+                }
+
+                // Parsing required winning item
+                if (line.startsWith("WIN_REQ=")) {
+                    // Rozřízne řádek podle "=" a pak druhou část podle ":"
+                    String[] parts = line.split("=")[1].split(":");
+                    winItem = parts[0];
+                    winAmount = Integer.parseInt(parts[1]);
+                    logger.log(Level.FINE, "Win requirement loaded: " + winAmount + "x " + winItem);
                     continue;
                 }
 
@@ -62,6 +76,14 @@ public class LevelManager {
                             p.setCurrentOxygen(loadedOxygen);
                             loadedObjects.add(p);
                             logger.log(Level.FINE, "Player spawned at position ({0}, {1}) with {2} O2", new Object[]{x, y, loadedOxygen});
+                            break;
+
+                        case "R":
+                            loadedObjects.add(new EscapeModule(x, y));
+                            logger.log(Level.FINEST, "EscapeModule added at position ({0}, {1})", new Object[]{x, y});
+                            EscapeModule module = new EscapeModule(x, y);
+                            module.setRequirement(winItem, winAmount);
+                            logger.log(Level.FINEST, "Winning requirement added: {0}, {1}", new Object[]{winItem, winAmount});
                             break;
 
                         case "#":
@@ -82,11 +104,6 @@ public class LevelManager {
                         case "C":
                             loadedObjects.add(new CopperOre(x, y));
                             logger.log(Level.FINEST, "Copper ore added at position ({0}, {1})", new Object[]{x, y});
-                            break;
-
-                        case "R":
-                            loadedObjects.add(new EscapeModule(x, y));
-                            logger.log(Level.FINEST, "EscapeModule added at position ({0}, {1})", new Object[]{x, y});
                             break;
 
                         case "A":

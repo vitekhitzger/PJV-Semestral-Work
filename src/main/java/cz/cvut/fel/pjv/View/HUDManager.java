@@ -1,5 +1,6 @@
 package cz.cvut.fel.pjv.View;
 
+import cz.cvut.fel.pjv.Model.EscapeModule;
 import cz.cvut.fel.pjv.Model.GameObject;
 import cz.cvut.fel.pjv.Model.Player;
 import cz.cvut.fel.pjv.Model.ores.IronOre;
@@ -107,6 +108,16 @@ public class HUDManager {
             gc.fillText("GAME OVER", SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2);
         }
 
-        gc.restore();
+        // Winning visualisation + EscapeMoule interaction
+        if (player.getNearbyEscapeModule() != null && !player.isWon()) {
+            EscapeModule em = (EscapeModule) player.getNearbyEscapeModule();
+            gc.setFill(Color.WHITE);
+            gc.setFont(new Font("Arial", 24));
+
+            String text = "PRESS [F] TO REPAIR (Requires: " + em.getRequiredItemAmount() + "x " + em.getRequiredItemName() + ")";
+            gc.fillText(text, SCREEN_WIDTH / 2, 850);
+
+            gc.restore();
+        }
     }
 }

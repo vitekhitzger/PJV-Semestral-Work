@@ -42,14 +42,20 @@ public class CraftingUI extends StackPane {
         HBox splitLayout = new HBox(100);
         splitLayout.setAlignment(Pos.CENTER);
 
+        splitLayout.setStyle("-fx-background-color: #222; -fx-padding: 50px; " +
+                "-fx-border-color: #555; -fx-border-width: 4px; " +
+                "-fx-border-radius: 10px; -fx-background-radius: 10px;");
+
+        splitLayout.setMaxSize(900, 600);
+
         // ---------------------------
         // Left side of crafting panel
         // ---------------------------
         VBox leftSide = new VBox(20);
-        leftSide.setAlignment(Pos.TOP_LEFT);
+        leftSide.setAlignment(Pos.CENTER_LEFT);
 
         // Dynamic crafting option buttons generation
-        Label titleLeft = new Label("AVAILABLE RECIPES");
+        Label titleLeft = new Label("RECIPES");
         titleLeft.setTextFill(Color.CYAN);
         titleLeft.setFont(new Font("Arial", 30));
         leftSide.getChildren().add(titleLeft);
@@ -74,7 +80,7 @@ public class CraftingUI extends StackPane {
         // Right side of crafting panel
         // ----------------------------
         VBox rightSide = new VBox(20);
-        rightSide.setAlignment(Pos.TOP_LEFT);
+        rightSide.setAlignment(Pos.CENTER_LEFT);
         rightSide.setPrefWidth(500);
 
         // Right side labels

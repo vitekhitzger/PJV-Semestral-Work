@@ -62,7 +62,7 @@ public class GameManager {
                     // Death detection
                     if (obj instanceof Player) {
                         Player p = (Player) obj;
-                        if (p.isDead()) {
+                        if (p.isDead() || p.isWon()) {
                             isGameOver = true;
                         }
                     }

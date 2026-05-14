@@ -1,5 +1,6 @@
 package cz.cvut.fel.pjv.Controller;
 
+import cz.cvut.fel.pjv.Model.EscapeModule;
 import cz.cvut.fel.pjv.Model.GameObject;
 import cz.cvut.fel.pjv.Model.Player;
 import cz.cvut.fel.pjv.View.CraftingUI; // Naše nová třída pro menu
@@ -11,6 +12,7 @@ import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.KeyCode;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 import java.io.InputStream;
@@ -67,19 +69,18 @@ public class Main extends Application {
         craftingUI.setVisible(false); // Na začátku je menu skryté
 
         // Sestavení grafického stromu (UI musí být nad plátnem!)
-        Group root = new Group();
-        root.getChildren().add(canvas);
-        root.getChildren().add(craftingUI);
+        StackPane root = new StackPane();
+        root.getChildren().addAll(canvas, craftingUI);
         Scene scene = new Scene(root, windowWidth, windowHeight);
 
-        // --- NOVÉ: ODCHYCENÍ KLÁVESY 'C' ---
+        //
         scene.setOnKeyPressed(event -> {
             activeKeys.add(event.getCode());
 
+            // Interacting with crafting
             if (event.getCode() == KeyCode.C) {
-                Player player = gameManager.getPlayer(); // Potřebuješ přidat getter do GameManageru!
+                Player player = gameManager.getPlayer();
 
-                // Pokud hráč existuje a stojí u terminálu
                 if (player != null && player.getNearbyTerminal() != null) {
                     if (craftingUI.isVisible()) {
                         // Zavřít menu a pokračovat ve hře
@@ -90,6 +91,20 @@ public class Main extends Application {
                         gameManager.pauseGame();
                         craftingUI.updateUI(player);
                         craftingUI.setVisible(true);
+                    }
+                }
+            }
+
+            // Fixing Module with "F" key (Winning interaction)
+            if (event.getCode() == KeyCode.F) {
+                Player player = gameManager.getPlayer();
+                if (player != null && player.getNearbyEscapeModule() != null) {
+                    EscapeModule module = (EscapeModule) player.getNearbyEscapeModule();
+
+                    if (player.hasItem(module.getRequiredItemName(), module.getRequiredItemAmount())) {
+                        player.setWon(true);
+                    } else {
+                        System.out.println("Nemáš dostatek surovin na opravu!");
                     }
                 }
             }

@@ -1,5 +1,6 @@
 package cz.cvut.fel.pjv.Model;
 
+import cz.cvut.fel.pjv.Controller.GameManager;
 import cz.cvut.fel.pjv.Controller.Main;
 import cz.cvut.fel.pjv.Model.ores.CopperOre;
 import cz.cvut.fel.pjv.Model.ores.IronOre;
@@ -8,6 +9,8 @@ import javafx.stage.Screen;
 import javafx.geometry.Rectangle2D;
 
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class Player extends GameObject {
 
@@ -25,6 +28,9 @@ public class Player extends GameObject {
     private double miningProgress = 0.0;
     private GameObject nearbyOre = null;
     private GameObject nearbyTerminal = null;
+    private GameObject nearbyEscapeModule = null;
+    private boolean won = false;
+    private static final Logger logger = Logger.getLogger(Player.class.getName());
 
     // Player inventory
     private int ironCount = 0;
@@ -61,6 +67,23 @@ public class Player extends GameObject {
     public void setEnginePartCount(int count) { this.enginePartCount = count; }
     public void setNavChipCount(int count) { this.navChipCount = count; }
     public boolean isDead() { return currentHealth <= 0 || currentOxygen <= 0; }
+    public GameObject getNearbyEscapeModule() { return nearbyEscapeModule; }
+    public boolean isWon() { return won; }
+    public void setWon(boolean won) { this.won = won; }
+
+    // Helping method
+    public boolean hasItem(String itemName, int amount) {
+        switch (itemName) {
+            case "Iron": return ironCount >= amount;
+            case "Copper": return copperCount >= amount;
+            case "Electronic Circuit": return circuitCount >= amount;
+            case "Battery": return batteryCount >= amount;
+            case "Engine Part": return enginePartCount >= amount;
+            case "Navigation Chip": return navChipCount >= amount;
+            case "Fuel Cell": return fuelCellCount >= amount;
+            default: return false;
+        }
+    }
 
     @Override
     public void update(double deltaTime, List<GameObject> objects) {
@@ -121,6 +144,7 @@ public class Player extends GameObject {
                 if (damageCooldown <= 0) {
                     currentHealth = Math.max(0, currentHealth - 10);
                     damageCooldown = 0.5;
+                    logger.log(Level.FINEST, "Player is intersecting Enemy");
 
                     if (currentHealth <= 0) {
 
@@ -129,12 +153,13 @@ public class Player extends GameObject {
             }
         }
 
-        // Finding Ore
+        // Intersecting Ore
         GameObject currentOre = null;
 
         for (GameObject obj : objects) {
             if (!obj.isDestroyed() && (obj instanceof IronOre || obj instanceof CopperOre) && this.intersects(obj)) {
                 currentOre = obj;
+                logger.log(Level.FINEST, "Player is intersecting Ore");
                 break;
             }
         }
@@ -161,10 +186,22 @@ public class Player extends GameObject {
 
         this.nearbyOre = currentOre;
 
+        // Intersecting AITerminal
         this.nearbyTerminal = null;
         for (GameObject obj : objects) {
             if (obj instanceof AITerminal && this.intersects(obj)) {
                 this.nearbyTerminal = obj;
+                logger.log(Level.FINEST, "Player is intersecting AITerminal");
+                break;
+            }
+        }
+
+        // Intersecting EscapeModule
+        this.nearbyEscapeModule = null;
+        for (GameObject obj : objects) {
+            if (obj instanceof EscapeModule && this.intersects(obj)) {
+                this.nearbyEscapeModule = obj;
+                logger.log(Level.FINEST, "Player is intersecting EscapeModule");
                 break;
             }
         }
