@@ -11,8 +11,8 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Service that runs on a background thread managing the player's life support systems,
- * specifically oxygen depletion over time and replenishment near an Escape Module.
+ * Service that runs on a background thread managing the player's life support systems.
+ * It handles oxygen depletion over time and replenishment when near an Escape Module.
  */
 public class LifeSupportManager extends Service<Void> {
 
@@ -25,7 +25,7 @@ public class LifeSupportManager extends Service<Void> {
      * Constructs the LifeSupportManager by locating the Player and EscapeModule
      * within the provided list of game objects.
      *
-     * @param objects The list of all current game objects.
+     * @param objects The list of all current game objects loaded in the level.
      */
     public LifeSupportManager(List<GameObject> objects) {
         for (GameObject obj : objects) {
@@ -35,7 +35,7 @@ public class LifeSupportManager extends Service<Void> {
                 this.escapeModule = (EscapeModule) obj;
             }
         }
-        logger.log(Level.INFO,"LifeSupportManager initialized. Player found: " + (player != null));
+        logger.log(Level.INFO, "LifeSupportManager initialized. Player found: {0}", (player != null));
     }
 
     /**
@@ -45,24 +45,30 @@ public class LifeSupportManager extends Service<Void> {
      */
     @Override
     protected Task<Void> createTask() {
-        return new Task<Void>() {
-
+        return new Task<>() {
             @Override
-            protected Void call() throws Exception {
-                logger.log(Level.INFO,"Life support background thread started.");
+            protected Void call() {
+                logger.log(Level.INFO, "Life support background thread started.");
 
                 while (!isCancelled()) {
-                    Thread.sleep(100);
+                    try {
+                        Thread.sleep(100);
+                    } catch (InterruptedException e) {
+                        // Restore interrupted state to allow proper thread termination
+                        Thread.currentThread().interrupt();
+                        break;
+                    }
 
                     if (player != null && escapeModule != null) {
                         double currentO2 = player.getCurrentOxygen();
 
                         if (player.isDead()) {
-                            logger.log(Level.INFO,"Player is dead. Canceling life support thread.");
+                            logger.log(Level.INFO, "Player is dead. Canceling life support thread.");
                             cancel();
                             continue;
                         }
 
+                        // Replenish oxygen if near the module, otherwise deplete
                         if (player.intersects(escapeModule)) {
                             double newO2 = Math.min(currentO2 + 5, player.getMaxOxygen());
                             player.setCurrentOxygen(newO2);
@@ -74,7 +80,7 @@ public class LifeSupportManager extends Service<Void> {
                     }
                 }
 
-                logger.log(Level.INFO,"Life support background thread terminated.");
+                logger.log(Level.INFO, "Life support background thread terminated.");
                 return null;
             }
         };

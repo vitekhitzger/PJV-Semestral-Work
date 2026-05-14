@@ -8,29 +8,42 @@ import cz.cvut.fel.pjv.Model.ores.IronOre;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
-import javafx.scene.text.TextAlignment; // Nezapomeň na tento import!
+import javafx.scene.text.TextAlignment;
 
+/**
+ * Responsible for rendering all interface elements directly onto the game canvas.
+ * This includes health bars, oxygen limits, interaction prompts, and inventory summaries.
+ */
 public class HUDManager {
 
     private static final double SCREEN_WIDTH = 1920.0;
     private static final double SCREEN_HEIGHT = 1080.0;
 
+    /**
+     * Main render method for the Head-Up Display.
+     *
+     * @param gc The GraphicsContext onto which the HUD will be drawn.
+     * @param player The current player to extract status data from.
+     */
     public void render(GraphicsContext gc, Player player) {
         if (player == null) return;
 
-        // Player data fetching
         double maxOx = player.getMaxOxygen();
         double curOx = player.getCurrentOxygen();
-        double oxPercentage = curOx / maxOx;
+        // Prevent division by zero if max stats are bugged/zero
+        double oxPercentage = maxOx > 0 ? curOx / maxOx : 0;
+
         double maxHp = player.getMaxHealth();
         double curHp = player.getCurrentHealth();
-        double hpPercentage = curHp / maxHp;
+        double hpPercentage = maxHp > 0 ? curHp / maxHp : 0;
 
         GameObject terminal = player.getNearbyTerminal();
         GameObject ore = player.getNearbyOre();
 
         gc.save();
         gc.setFont(new Font("Arial", 16));
+
+        // Ensure standard drawing is left-aligned
         gc.setTextAlign(TextAlignment.LEFT);
 
         // Oxygen Bar
@@ -51,7 +64,7 @@ public class HUDManager {
         gc.setFill(Color.RED);
         gc.fillRect(250, 40, 200 * hpPercentage, 15);
 
-        // Level number
+        // Level indicator
         gc.setFill(Color.WHITE);
         gc.setFont(new Font("Arial", 40));
         gc.fillText("Level " + Main.getCurrentLevel(), SCREEN_WIDTH / 2 - 50, 50);
@@ -61,17 +74,18 @@ public class HUDManager {
         gc.setFont(new Font("Arial", 20));
         gc.fillText("INVENTORY", 20, 90);
 
-        if (player.getIronCount() != 0) {gc.fillText("Iron: " + player.getIronCount(), 20, 120);}
-        if (player.getCopperCount() != 0) {gc.fillText("Copper: " + player.getCopperCount(), 20, 150);}
-        if (player.getCircuitCount() != 0) {gc.fillText("Circuit: " + player.getCircuitCount(), 20, 180);}
-        if (player.getBatteryCount() != 0) {gc.fillText("Battery: " + player.getBatteryCount(), 20, 210);}
-        if (player.getEnginePartCount() != 0) {gc.fillText("Engine Part: " + player.getEnginePartCount(), 20, 240);}
-        if (player.getNavChipCount() != 0) {gc.fillText("Navigation Chip: " + player.getNavChipCount(), 20, 270);}
-        if (player.getFuelCellCount() != 0) {gc.fillText("Fuel Cell: " + player.getFuelCellCount(), 20, 300);}
+        if (player.getIronCount() != 0) gc.fillText("Iron: " + player.getIronCount(), 20, 120);
+        if (player.getCopperCount() != 0) gc.fillText("Copper: " + player.getCopperCount(), 20, 150);
+        if (player.getCircuitCount() != 0) gc.fillText("Circuit: " + player.getCircuitCount(), 20, 180);
+        if (player.getBatteryCount() != 0) gc.fillText("Battery: " + player.getBatteryCount(), 20, 210);
+        if (player.getEnginePartCount() != 0) gc.fillText("Engine Part: " + player.getEnginePartCount(), 20, 240);
+        if (player.getNavChipCount() != 0) gc.fillText("Navigation Chip: " + player.getNavChipCount(), 20, 270);
+        if (player.getFuelCellCount() != 0) gc.fillText("Fuel Cell: " + player.getFuelCellCount(), 20, 300);
 
+        // Center-aligned contextual actions
         gc.setTextAlign(TextAlignment.CENTER);
 
-        // Mining interaction
+        // Mining prompt
         if (ore != null) {
             String oreName = (ore instanceof IronOre) ? "IRON" : "COPPER";
 
@@ -79,7 +93,6 @@ public class HUDManager {
             gc.setFont(new Font("Arial", 24));
             gc.fillText("HOLD [E] TO MINE " + oreName, SCREEN_WIDTH / 2, 900);
 
-            // Mining progress Bar
             double progress = player.getMiningProgress();
             if (progress > 0) {
                 double barWidth = 200;
@@ -93,25 +106,24 @@ public class HUDManager {
             }
         }
 
-        // Terminal interaction
+        // Terminal prompt
         if (terminal != null) {
             gc.setFill(Color.WHITE);
             gc.setFont(new Font("Arial", 24));
             gc.fillText("PRESS [C] TO OPEN CRAFTING MENU", SCREEN_WIDTH / 2, 900);
         }
 
-        // Game over visualization
+        // Game Over overlay
         if (player.isDead()) {
             gc.setFill(Color.DARKRED);
             gc.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
 
             gc.setFill(Color.RED);
             gc.setFont(new Font("Arial", 120));
-
             gc.fillText("GAME OVER", SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2);
         }
 
-        // EscapeModule interaction
+        // Repair prompt
         if (player.getNearbyEscapeModule() != null && !player.isWon()) {
             EscapeModule em = (EscapeModule) player.getNearbyEscapeModule();
             gc.setFill(Color.WHITE);
@@ -120,6 +132,7 @@ public class HUDManager {
             String text = "PRESS [F] TO REPAIR (Requires: " + em.getRequiredItemAmount() + "x " + em.getRequiredItemName() + ")";
             gc.fillText(text, SCREEN_WIDTH / 2, 850);
         }
+
         gc.restore();
     }
 }

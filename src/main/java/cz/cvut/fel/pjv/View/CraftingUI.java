@@ -4,7 +4,6 @@ import cz.cvut.fel.pjv.Controller.CraftingManager;
 import cz.cvut.fel.pjv.Controller.GameManager;
 import cz.cvut.fel.pjv.Model.Player;
 import cz.cvut.fel.pjv.Model.Recipe;
-import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -14,47 +13,48 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 
+/**
+ * Overlay user interface element allowing the player to view and craft items.
+ */
 public class CraftingUI extends StackPane {
 
-    private CraftingManager craftingManager;
-    private GameManager gameManager;
+    private final CraftingManager craftingManager;
+    private final GameManager gameManager;
 
-    // Aktuální stav (Kdo zrovna craftí a co má vybráno)
+    // Current state (who is crafting and what is selected)
     private Player currentPlayer;
     private Recipe selectedRecipe;
 
-    // UI Komponenty pro pravou stranu (Detaily)
-    private Label recipeNameLabel;
-    private Label costLabel;
-    private Label inventoryLabel;
-    private Label feedbackLabel;
-    private Button craftActionBtn;
+    private final Label recipeNameLabel;
+    private final Label costLabel;
+    private final Label inventoryLabel;
+    private final Label feedbackLabel;
+    private final Button craftActionBtn;
 
+    /**
+     * Constructs the CraftingUI layout.
+     *
+     * @param craftingManager The manager providing recipes and logic.
+     * @param gameManager The main game manager coordinating the state.
+     */
     public CraftingUI(CraftingManager craftingManager, GameManager gameManager) {
         this.craftingManager = craftingManager;
         this.gameManager = gameManager;
 
-        // See-through background setup
         this.setStyle("-fx-background-color: rgba(0, 0, 0, 0.85);");
         this.setPrefSize(1920, 1080);
 
-        // Main HBox split with gap
         HBox splitLayout = new HBox(100);
         splitLayout.setAlignment(Pos.CENTER);
-
         splitLayout.setStyle("-fx-background-color: #222; -fx-padding: 50px; " +
                 "-fx-border-color: #555; -fx-border-width: 4px; " +
                 "-fx-border-radius: 10px; -fx-background-radius: 10px;");
-
         splitLayout.setMaxSize(900, 600);
 
-        // ---------------------------
-        // Left side of crafting panel
-        // ---------------------------
+        // --- Left side: Recipe List ---
         VBox leftSide = new VBox(20);
         leftSide.setAlignment(Pos.CENTER_LEFT);
 
-        // Dynamic crafting option buttons generation
         Label titleLeft = new Label("RECIPES");
         titleLeft.setTextFill(Color.CYAN);
         titleLeft.setFont(new Font("Arial", 30));
@@ -64,26 +64,20 @@ public class CraftingUI extends StackPane {
             Button recipeBtn = new Button(recipe.getItemName());
             recipeBtn.setStyle("-fx-font-size: 20px; -fx-background-color: #444; -fx-text-fill: white;");
             recipeBtn.setPrefWidth(300);
-
             recipeBtn.setOnAction(event -> selectRecipe(recipe));
-
             leftSide.getChildren().add(recipeBtn);
         }
 
-        // Exit title
         Label titleExit = new Label("Press [C] to exit");
         titleExit.setTextFill(Color.WHITE);
         titleExit.setFont(new Font("Arial", 20));
         leftSide.getChildren().add(titleExit);
 
-        // ----------------------------
-        // Right side of crafting panel
-        // ----------------------------
+        // --- Right side: Crafting Details ---
         VBox rightSide = new VBox(20);
         rightSide.setAlignment(Pos.CENTER_LEFT);
         rightSide.setPrefWidth(500);
 
-        // Right side labels
         recipeNameLabel = new Label("Select a recipe to view details...");
         recipeNameLabel.setTextFill(Color.YELLOW);
         recipeNameLabel.setFont(new Font("Arial", 30));
@@ -104,7 +98,6 @@ public class CraftingUI extends StackPane {
         craftActionBtn.setPrefWidth(300);
         craftActionBtn.setDisable(true);
 
-        // Crafting logic (Button visuals)
         craftActionBtn.setOnAction(event -> {
             if (selectedRecipe != null && currentPlayer != null) {
                 boolean success = craftingManager.craftItem(currentPlayer, selectedRecipe);
@@ -128,11 +121,13 @@ public class CraftingUI extends StackPane {
     }
 
     /**
-     * Volá se z Mainu při stisku C. Načte aktuálního hráče a resetuje zprávy.
+     * Called when the UI is opened. Loads the current player context and resets messages.
+     *
+     * @param player The current active player object.
      */
     public void updateUI(Player player) {
         this.currentPlayer = player;
-        this.feedbackLabel.setText(""); // Smažeme staré hlášky
+        this.feedbackLabel.setText(""); // Clear previous feedback messages
 
         if (selectedRecipe != null) {
             selectRecipe(selectedRecipe);
@@ -140,7 +135,9 @@ public class CraftingUI extends StackPane {
     }
 
     /**
-     * Vykreslí detaily vybraného receptu na pravé straně.
+     * Renders the details of the selected recipe onto the right side panel.
+     *
+     * @param recipe The recipe to display.
      */
     private void selectRecipe(Recipe recipe) {
         this.selectedRecipe = recipe;
@@ -148,27 +145,25 @@ public class CraftingUI extends StackPane {
 
         recipeNameLabel.setText(recipe.getItemName().toUpperCase());
 
-        // Printing item cost
-        String costText = "REQUIRED:\n";
-        if (recipe.getIronCost() > 0) costText += "- Iron: " + recipe.getIronCost() + "\n";
-        if (recipe.getCopperCost() > 0) costText += "- Copper: " + recipe.getCopperCost() + "\n";
-        if (recipe.getCircuitCost() > 0) costText += "- Electronic Circuit: " + recipe.getCircuitCost() + "\n";
-        if (recipe.getBatteryCost() > 0) costText += "- Battery: " + recipe.getBatteryCost() + "\n";
-        costLabel.setText(costText);
+        StringBuilder costText = new StringBuilder("REQUIRED:\n");
+        if (recipe.getIronCost() > 0) costText.append("- Iron: ").append(recipe.getIronCost()).append("\n");
+        if (recipe.getCopperCost() > 0) costText.append("- Copper: ").append(recipe.getCopperCost()).append("\n");
+        if (recipe.getCircuitCost() > 0) costText.append("- Electronic Circuit: ").append(recipe.getCircuitCost()).append("\n");
+        if (recipe.getBatteryCost() > 0) costText.append("- Battery: ").append(recipe.getBatteryCost()).append("\n");
+        costLabel.setText(costText.toString());
 
-        // Printing player inventory
         if (currentPlayer != null) {
-            String invText = "IN YOUR BACKPACK:\n";
-            invText += "- Iron: " + currentPlayer.getIronCount() + "\n";
-            invText += "- Copper: " + currentPlayer.getCopperCount() + "\n";
-            invText += "- Electronic Circuit: " + currentPlayer.getCircuitCount() + "\n";
-            invText += "- Battery: " + currentPlayer.getBatteryCount() + "\n";
-            invText += "- Fuel Cell: " + currentPlayer.getFuelCellCount() + "\n";
-            invText += "- Engine Part: " + currentPlayer.getEnginePartCount() + "\n";
-            invText += "- Navigation Chip: " + currentPlayer.getNavChipCount() + "\n";
-            inventoryLabel.setText(invText);
+            StringBuilder invText = new StringBuilder("IN YOUR BACKPACK:\n");
+            invText.append("- Iron: ").append(currentPlayer.getIronCount()).append("\n");
+            invText.append("- Copper: ").append(currentPlayer.getCopperCount()).append("\n");
+            invText.append("- Electronic Circuit: ").append(currentPlayer.getCircuitCount()).append("\n");
+            invText.append("- Battery: ").append(currentPlayer.getBatteryCount()).append("\n");
+            invText.append("- Fuel Cell: ").append(currentPlayer.getFuelCellCount()).append("\n");
+            invText.append("- Engine Part: ").append(currentPlayer.getEnginePartCount()).append("\n");
+            invText.append("- Navigation Chip: ").append(currentPlayer.getNavChipCount()).append("\n");
+            inventoryLabel.setText(invText.toString());
 
-            // Odjištění/Zajištění craftícího tlačítka
+            // Enable or disable the crafting button based on resource availability
             if (craftingManager.canCraft(currentPlayer, recipe)) {
                 craftActionBtn.setDisable(false);
                 craftActionBtn.setStyle("-fx-font-size: 24px; -fx-background-color: #28a745; -fx-text-fill: white; -fx-font-weight: bold;");

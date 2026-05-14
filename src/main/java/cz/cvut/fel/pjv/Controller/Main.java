@@ -29,30 +29,43 @@ import java.util.logging.Level;
 public class Main extends Application {
 
     private static final Logger LOGGER = Logger.getLogger(Main.class.getName());
-    private static HashSet<KeyCode> activeKeys = new HashSet<>();
+    private static final HashSet<KeyCode> activeKeys = new HashSet<>();
 
-    // Class level variables so loadLevel() method can access them
     private static int currentLevel = 1;
     private GameManager gameManager;
     private LevelManager levelManager;
     private LifeSupportManager lifeManager;
     private CraftingUI craftingUI;
 
+    /**
+     * Checks if a specific key is currently being pressed by the user.
+     *
+     * @param keyCode The KeyCode to check.
+     * @return True if the key is pressed, false otherwise.
+     */
     public static boolean isKeyPressed(KeyCode keyCode) {
         return activeKeys.contains(keyCode);
     }
 
+    /**
+     * Retrieves the current level number.
+     *
+     * @return Integer representing the active level.
+     */
     public static int getCurrentLevel() {
         return currentLevel;
     }
 
+    /**
+     * Loads the logging configuration file from resources.
+     */
     private void setupLogging() {
         try (InputStream stream = getClass().getResourceAsStream("/config/logging.properties")) {
             if (stream != null) {
                 LogManager.getLogManager().readConfiguration(stream);
-                LOGGER.log(Level.INFO,"Logging configuration loaded successfully.");
+                LOGGER.log(Level.INFO, "Logging configuration loaded successfully.");
             } else {
-                LOGGER.log(Level.INFO,"logging.properties not found. Using default logging configuration.");
+                LOGGER.log(Level.INFO, "logging.properties not found. Using default logging configuration.");
             }
         } catch (Exception e) {
             LOGGER.log(Level.SEVERE, "Could not load logging.properties file.", e);
@@ -75,17 +88,15 @@ public class Main extends Application {
         gameManager = new GameManager(renderer);
         levelManager = new LevelManager();
 
-        // Initialize Crafting System and UI
         CraftingManager craftingManager = new CraftingManager();
         craftingUI = new CraftingUI(craftingManager, gameManager);
-        craftingUI.setVisible(false); // Hidden by default
+        craftingUI.setVisible(false);
 
-        // Setup Main Layout
         StackPane root = new StackPane();
         root.getChildren().addAll(canvas, craftingUI);
         Scene scene = new Scene(root, windowWidth, windowHeight);
 
-        // Key interactions (Crafting, Repairing)
+        // Input handling
         scene.setOnKeyPressed(event -> {
             activeKeys.add(event.getCode());
 
@@ -112,9 +123,9 @@ public class Main extends Application {
                     EscapeModule module = (EscapeModule) player.getNearbyEscapeModule();
 
                     if (player.hasItem(module.getRequiredItemName(), module.getRequiredItemAmount())) {
-                        player.setWon(true); // Triggers win condition
+                        player.setWon(true);
                     } else {
-                        System.out.println("Not enough resources to repair!");
+                        LOGGER.log(Level.INFO, "Player tried to repair module without sufficient resources.");
                     }
                 }
             }
@@ -122,25 +133,20 @@ public class Main extends Application {
 
         scene.setOnKeyReleased(event -> activeKeys.remove(event.getCode()));
 
-        // --- GAME STATE CALLBACKS ---
-
-        // Handle Death (Restart current level)
+        // Callbacks for game loop
         gameManager.setOnGameOverAction(() -> {
             LOGGER.info("Restarting level " + currentLevel);
             loadLevel(currentLevel);
         });
 
-        // Handle Win (Load next level)
         gameManager.setOnLevelCompleteAction(() -> {
             currentLevel++;
             LOGGER.info("Proceeding to level " + currentLevel);
             loadLevel(currentLevel);
         });
 
-        // Load the first level
         loadLevel(currentLevel);
 
-        // Setup Stage
         primaryStage.setTitle("Astronaut na cizí planetě - Engine");
         primaryStage.setScene(scene);
         primaryStage.setFullScreen(true);
@@ -150,40 +156,39 @@ public class Main extends Application {
 
     /**
      * Clears old data, stops threads, and loads a specific level file.
+     *
+     * @param levelNumber The identifier for the level to be loaded.
      */
     private void loadLevel(int levelNumber) {
-        // 1. Cleanup old level data
+        // Cleanup old level data to avoid memory leaks
         if (lifeManager != null) {
-            lifeManager.cancel(); // Stop background thread
+            lifeManager.cancel();
         }
         gameManager.getGameObjects().clear();
         activeKeys.clear();
-        craftingUI.setVisible(false); // Hide UI if it was open
+        craftingUI.setVisible(false);
 
-        // 2. Generate file path and load objects
         String path = "src/main/resources/levels/level" + levelNumber + ".txt";
         ArrayList<GameObject> loadedObjects = levelManager.loadLevel(path);
 
-        // 3. Fallback if file does not exist (e.g. beat the game)
+        // Fallback if file does not exist (e.g. beat the game)
         if (loadedObjects.isEmpty()) {
             LOGGER.severe("Level " + levelNumber + " not found! Returning to Level 1.");
             currentLevel = 1;
             loadLevel(1);
-            return; // Important: stop executing here!
+            return;
         }
 
-        // 4. Start new life support thread
         lifeManager = new LifeSupportManager(loadedObjects);
         lifeManager.start();
 
-        // 5. Add new objects to game manager
-        for(GameObject obj : loadedObjects) {
+        for (GameObject obj : loadedObjects) {
             gameManager.addGameObject(obj);
         }
 
-        // 6. Restart the game loop
         gameManager.startGame();
         LOGGER.info("Level " + levelNumber + " fully loaded and started.");
+
     }
 
     public static void main(String[] args) {
