@@ -96,7 +96,7 @@ public class Enemy extends GameObject {
     /**
      * Pomocná metoda pro výpočet vzdálenosti mezi středy dvou objektů (Pythagorova věta).
      */
-    private double getDistanceTo(GameObject other) {
+    protected double getDistanceTo(GameObject other) {
         double thisCenterX = this.getCoordinateX() + (this.getWidth() / 2);
         double thisCenterY = this.getCoordinateY() + (this.getHeight() / 2);
         double otherCenterX = other.getCoordinateX() + (other.getWidth() / 2);
