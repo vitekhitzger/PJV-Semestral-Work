@@ -30,7 +30,6 @@ public class HUDManager {
 
         double maxOx = player.getMaxOxygen();
         double curOx = player.getCurrentOxygen();
-        // Prevent division by zero if max stats are bugged/zero
         double oxPercentage = maxOx > 0 ? curOx / maxOx : 0;
 
         double maxHp = player.getMaxHealth();
