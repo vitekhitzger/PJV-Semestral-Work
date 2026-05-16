@@ -113,16 +113,6 @@ public class HUDManager {
             gc.fillText("PRESS [C] TO OPEN CRAFTING MENU", SCREEN_WIDTH / 2, 900);
         }
 
-        // Game Over overlay
-        if (player.isDead()) {
-            gc.setFill(Color.DARKRED);
-            gc.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-
-            gc.setFill(Color.RED);
-            gc.setFont(new Font("Arial", 120));
-            gc.fillText("GAME OVER", SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2);
-        }
-
         // Repair prompt
         if (player.getNearbyEscapeModule() != null && !player.isWon()) {
             EscapeModule em = (EscapeModule) player.getNearbyEscapeModule();
