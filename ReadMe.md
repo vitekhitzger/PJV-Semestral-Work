@@ -26,6 +26,6 @@ Projekt využívá standardní strukturu Maven projektu. K běhu je potřeba mí
 
 Naklonujte si tento repozitář do svého počítače:
    ```bash
-   git clone https://gitlab.fel.cvut.cz/B252_B0B36PJV/hitzgvit
+   git clone https://github.com/vitekhitzger/PJV-Semestral-Work.git
    cd hitzgvit
    mvn clean javafx:run
