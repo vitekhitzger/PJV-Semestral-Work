@@ -24,7 +24,7 @@ Projekt dodržuje návrhový vzor **MVC (Model-View-Controller)** a principy obj
 
 Projekt využívá standardní strukturu Maven projektu. K běhu je potřeba mít nainstalovanou Javu (verze 21 a vyšší) a Maven.
 
-1. Naklonujte si tento repozitář do svého počítače:
+Naklonujte si tento repozitář do svého počítače:
    ```bash
    git clone https://gitlab.fel.cvut.cz/B252_B0B36PJV/hitzgvit
    cd hitzgvit
